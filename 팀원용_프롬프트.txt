@@ -1,0 +1,11 @@
+내가 첨부한 기존 Panda3D 프로젝트와 사진, 실측을 바탕으로 아래 규칙에 맞춘 웹용 공간 JSON 파일을 만들어 줘. 예시 library.example.json의 구조를 따라줘. 기존 ZIP은 그대로 보존하고 코드 실행 없이 소스를 분석해 줘. 원본이 없으면 사진과 치수를 활용해 줘.
+파일 이름은 영문 소문자로 시작하고 영문 소문자, 숫자, 밑줄만 사용해. 확장자는 .json이고 clinic과 classroom은 예약 이름이야. 예시 파일은 library.json으로 이름을 바꿔 넣어야 해.
+name = 공간 이름, floor = 층 문자열, description = 짧은 소개, size = [폭,깊이,높이], spawn = [시작x,시작y], floorColor = # 없는 6자리 RGB.
+단위 m, 원점 왼쪽 아래, +X 오른쪽, +Y 정면, +Z 위. 모든 도형은 x,y 중심과 밑면 z 사용. 캐릭터, 외벽 4면, 바닥, 천장은 자동 제공. 외벽은 닫힌 직사각형이고 창문과 문은 장식으로 표현해.
+parts = 고정 도형 배열. 각 행은 [그룹,x,y,z,폭,깊이,높이,"6자리색상",종류]. 그룹은 "room" 가구, "shell" 벽 장식, "cut" 칸막이. 종류는 0 직육면체, 1 타원체. 회전은 지원하지 않아. 반복문은 수치로 모두 전개해.
+blocks = 충돌 범위 배열. 한 행은 [중심x,중심y,폭,깊이,바닥에서부터의 윗면높이]. 모든 고정 가구와 칸막이에 따로 지정해.
+items = 옮길 수 있는 물건 배열. 각 항목은 {"name":"책","pos":[x,y,z],"size":[폭,깊이,높이],"parts":[[0,0,0,폭,깊이,높이,"217d74",0]]}. 소품 parts는 그룹 없이 물체 바닥 중심 기준의 상대좌표 사용. 고정 parts와 blocks에 중복 기재하지 마.
+가급적 실측을 지키고 비어 있는 시작 위치와 최소 0.4m 통로, 충돌을 확인해. 개인 이름, 사진, 민감한 위치 정보는 넣지 마. 별도 특수 기능은 JSON으로 동작하지 않으니 필요한 내용은 따로 알려 줘. 최종적으로 표준 JSON 파싱 검사를 거친 다운로드 파일을 줘.
+
+이번 버전은 위 기본형 및 studyroom.json과 같은 장면형 JSON도 지원합니다. 장면형은 units=m, Z-up, +Y 깊이, 각도 degrees, primitiveAnchor=center, origin=frontLeftFloor가 필요합니다. room의 width/depth/height, spawn.position, scene.children, colliders의 min/max, movableObjects의 position/collisionSize/children/collisionAnchor=bottomCenter를 이용합니다. 일반적인 다른 JSON 규격은 그대로 지원하지 않습니다. 조명·문 작동·텍스처 등 특수 기능은 별도 웹 엔진 수정이 필요합니다.
+실제 학교 모델 및 원본 사진은 승인 없이 공개 저장소, 공유 페이지, 공개 포트에 올리지 마세요.

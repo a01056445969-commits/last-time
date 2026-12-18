@@ -1,0 +1,36 @@
+구산고 3D 통합 — 비공개 개발·실행용 (Python 3.10+)
+====================================================
+1. ZIP 전체 압축 해제. app.py, build.py, scene_import.py, docs/, incoming/이 같은 위치에 있어야 합니다.
+2. Windows에서 Python이 설치되어 있다면 run.bat 더블클릭.
+3. Codespaces:
+   - GitHub에서 반드시 Private 저장소 생성. 압축을 푼 내부 파일/폴더를 구조 그대로 업로드합니다.
+   - docs/rooms/clinic.json, docs/rooms/classroom.json 포함 확인.
+   - Code → Codespaces → Create codespace on main.
+   - Terminal에서 python app.py --build (검증 및 데이터 생성).
+   - python app.py --no-browser (8080번 포트 실행).
+   - PORTS 탭에서 포트 8080의 Visibility가 Private인지 확인한 후 Open in Browser.
+   - Public 포트나 GitHub Pages, 공개 저장소, 공유 링크로 배포하지 마세요.
+   - 중지: 터미널 Ctrl+C. 사용하지 않을 Codespace도 중지.
+4. 추가 공간은 incoming/에 영문 소문자, 숫자, 밑줄로 명명한 JSON을 넣습니다.
+   기본형: library.example.json 참조 (size, spawn, parts, blocks, items).
+   장면형: studyroom.json 참조 (room, spawn.position, scene, colliders, movableObjects).
+   JSON을 직접 실행하지 않으며 다른 형식은 오류로 안내합니다.
+   clinic/classroom 이름은 예약되어 있습니다. 입력 원본은 수정하지 않습니다.
+   python app.py --build를 실행한 다음 새로고침. 서버 자체를 다시 실행해도 됩니다.
+   오류 입력은 제외하고 다른 공간은 갱신됩니다. --build는 오류가 있으면 종료 코드 1.
+5. 현재 보건실, 2학년 1반, 도서관 연습실, 자습실을 포함합니다.
+   장면형은 직육면체/타원체, 가구, 계층 위치/회전, 충돌 범위, 이동 소품을 변환합니다.
+   원본의 텍스트, 조명, 숨긴 오브젝트는 제외하며, 문·스위치·선풍기 작동,
+   투명도·텍스처·특수 재질은 기존 엔진에서 지원하지 않아 정적인 근사입니다.
+   충돌은 바닥부터 윗면까지의 직육면체로 근사합니다. 자습실 시작 시 방향은 기본 엔진 방향.
+   보건실/교실의 기존 데이터 및 기능은 보존했습니다.
+6. 조작: WASD, 방향키, Shift, Space, 1~4(시점), E(집기/놓기), R(초기화), Esc(선택 화면).
+   교실 전용 F, P, G.
+7. 개인정보 및 보안:
+   실제 학교 내부를 포함하므로 학교의 허가와 검토 전에는 비공개로만 사용하세요.
+   원본과 생성된 JSON, 이미지 모두 공개하지 않습니다. Private 저장소/포트를 유지하세요.
+   robots.txt/검색 금지 헤더는 접근 제어가 아닙니다. 포트를 공개하면 데이터가 노출됩니다.
+   개인 이름, 얼굴, 보안 시설 등은 입력하지 마세요. 공유용 버전은 별도 검토/비식별화 필요.
+8. 새 공간 제거: incoming의 입력을 별도 보관 위치로 이동하고 다시 빌드합니다.
+   목록에서 제외되지만 이전 생성 데이터는 자동 삭제하지 않습니다. 필요 시 docs/rooms의
+   해당 생성 파일도 별도로 삭제하세요. 이 프로젝트를 공개 배포하지 마세요.
