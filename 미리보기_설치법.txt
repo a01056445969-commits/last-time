@@ -1,0 +1,15 @@
+GusanSchool 자동 3D 미리보기 패치
+기존 통합 프로젝트 전용. ZIP 내부에는 docs/index.html, docs/preview.js 및 이 설명만 있습니다.
+기존 incoming 및 docs/rooms 데이터, app.py, game.js, 기존 JPG 이미지는 변경하지 않습니다.
+1. Codespaces의 last-time 최상위 폴더에 ZIP을 업로드합니다.
+2. 서버가 실행 중이면 터미널에서 Ctrl+C.
+3. 터미널에서 ls -1 *.zip 으로 실제 파일 이름 확인.
+4. 기존 메인 화면 백업: cp docs/index.html docs/index.before-preview.html
+5. unzip -o "GusanSchool_Preview_Patch.zip" (다운로드 시 (1) 등 번호가 붙었다면 실제 이름 사용)
+6. python app.py --no-browser
+7. Private 포트 8080을 열고 Ctrl+Shift+R로 강력 새로고침합니다.
+추가 공간의 미리보기는 메인 화면에서 실제 변환된 JSON을 가져와 자동 생성됩니다.
+기존 보건실/교실 JPG는 그대로 유지. WebGL 미지원 시 Canvas로 간소화된 3D 그림을 생성합니다.
+전체 외벽·천장과 캐릭터는 화면 가림 방지를 위해 숨기고 나머지 공간 모델을 위에서 비스듬히 표시합니다.
+개별 층 정보는 입력 JSON의 floor를 사용합니다. 없는 경우 '층 미지정'으로 표시됩니다.
+학교 데이터는 비공개 저장소와 Private 포트에서만 사용하세요. 공개 저장소에 커밋/푸시하지 마세요.

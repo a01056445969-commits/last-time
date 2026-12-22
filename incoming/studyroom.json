@@ -1,6 +1,6 @@
 {
   "id": "studyroom",
-  "name": "207호 자습실",
+  "name": "자습실",
   "units": "m",
   "coordinates": {
     "up": "Z",
@@ -13101,7 +13101,7 @@
           },
           {
             "type": "text",
-            "text": "207",
+            "text": "자습실",
             "position": [
               11.65,
               0.06,
@@ -13113,7 +13113,7 @@
           },
           {
             "type": "text",
-            "text": "207",
+            "text": "자습실",
             "position": [
               11.65,
               -0.06,

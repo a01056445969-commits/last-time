@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 770 192" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <path id="gu" d="M41 57H136L134 105 M30 118H152 M94 122L92 164" transform="rotate(-7 94 107)"/>
+  <path id="san" d="M214 42Q215 79 180 99 M212 63Q219 81 245 94 M275 38V112 M276 69H297 M204 119V146H282" transform="rotate(-3 231 98)"/>
+  <path id="go" d="M331 37H424Q425 75 419 100 M370 86V135 M316 137H438" transform="rotate(1 373 98)"/>
+  <path id="tam" d="M554 37H494V98H557 M495 67H548 M587 32V99 M589 66H611 M505 121H588V150H505Z" transform="rotate(3 550 98)"/>
+  <path id="bang" d="M637 46V105H697V46 M638 72H696 M724 44V114 M725 80H745 M719 145C719 116 648 116 648 145C648 175 719 175 719 145Z" transform="rotate(7 688 106)"/>
+  <g id="word"><use xlink:href="#gu"/><use xlink:href="#san"/><use xlink:href="#go"/><use xlink:href="#tam"/><use xlink:href="#bang"/></g>
+ </defs>
+ <use xlink:href="#word" stroke="#5886a3" opacity=".32" stroke-width="41" y="9"/>
+ <use xlink:href="#word" stroke="#fffef4" stroke-width="40" y="2"/>
+ <use xlink:href="#word" stroke="#563637" stroke-width="27" y="4"/>
+ <use xlink:href="#word" stroke="#563637" stroke-width="27"/>
+ <g stroke-width="18.8">
+ <use xlink:href="#gu" stroke="#ff9388"/>
+ <use xlink:href="#san" stroke="#ffdb65"/>
+ <use xlink:href="#go" stroke="#74d7b9"/>
+ <use xlink:href="#tam" stroke="#82c7fa"/>
+ <use xlink:href="#bang" stroke="#ffacbf"/>
+ </g>
+ <path d="M40 59l18-2M179 99l11-8M334 35l19 1M496 42l1 12M643 41l-2 13" stroke="white" stroke-width="5" opacity=".8"/>
+</svg>

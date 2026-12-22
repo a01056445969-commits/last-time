@@ -5,7 +5,7 @@ import argparse, json, os, webbrowser, threading, sys
 STATIC = Path(__file__).resolve().parent / "docs"
 ROOMS = {
     "clinic": dict(name="보건실", width=8.3, depth=8.03, spawn=[3.63,2.15]),
-    "classroom": dict(name="2학년 1반", width=9.5, depth=8.1, spawn=[5.2015,1.89])
+    "classroom": dict(name="교실", width=9.5, depth=8.1, spawn=[5.2015,1.89])
 }
 
 class Site(SimpleHTTPRequestHandler):

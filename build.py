@@ -117,7 +117,13 @@ def build(rooms):
             if {'size','parts','blocks','items'}<=raw.keys():
                 data,meta=convert(raw,hero)
             elif {'room','scene','colliders','movableObjects'}<=raw.keys():
+                profile = None
+                if key == 'auditorium' and 'auditorium' in raw:
+                    from auditorium_geometry import prepare_auditorium
+                    profile = prepare_auditorium(raw)
                 data,meta=from_scene(raw)
+                if profile:
+                    data[3]['auditorium'] = profile
             else: raise ValueError('지원하지 않는 JSON 규격 (기본형/장면형)')
             attach_hero(data,hero,hero_start)
             rooms[key]=meta; output[key]=data

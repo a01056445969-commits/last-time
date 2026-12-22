@@ -1,0 +1,12 @@
+GusanSchool 눈높이 미리보기 업데이트
+기존 메인 화면, 보건실·교실 이미지, 장면 데이터 및 조작 기능 유지.
+새 공간은 외벽과 천장까지 표시하는 내부 원근 카메라로 렌더링합니다.
+모든 카드의 이미지 비율 16:9. WebGL을 사용할 수 없거나 적절한 카메라 위치를 찾지 못하면 상단 사선 컷어웨이 미리보기로 대체합니다.
+1. last-time 최상위 폴더에 ZIP 업로드.
+2. 서버가 켜져 있으면 터미널 Ctrl+C.
+3. cp docs/index.html docs/index.before-eye.html
+4. unzip -o "GusanSchool_EyeLevel_Patch.zip" (파일 이름에 번호가 붙으면 실제 이름 입력)
+5. python app.py --no-browser
+6. Private 포트에서 메인 화면을 열고 Ctrl+Shift+R.
+기존 incoming, docs/rooms, game.js, app.py 등은 수정하지 않습니다.
+실제 학교 데이터는 공개 저장소 또는 Public 포트에 게시하지 마세요.

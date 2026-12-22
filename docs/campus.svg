@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="940" viewBox="0 0 1600 940" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9cdbfc"/><stop offset=".52" stop-color="#ddf8fd"/><stop offset="1" stop-color="#fff7de"/></linearGradient>
+  <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#cced9f"/><stop offset="1" stop-color="#99db9b"/></linearGradient>
+  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#98cddd"/><stop offset="1" stop-color="#cfebed"/></linearGradient>
+  <g id="puff" fill="#fffef8"><path d="M8 81C-26 72 9 30 43 47C42 10 107-28 141 30C164 2 198 23 198 48C243 34 274 69 253 81Z"/><path d="M58 97H212" stroke="#fffef8" stroke-width="8" stroke-linecap="round"/></g>
+  <g id="tree" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-16 0L-10-130H10L16 0Z" fill="#cb906d" stroke="#8e7056"/>
+   <path d="M3-57C-55-39-102-102-69-144C-84-181-51-216-32-210C-13-242 52-238 56-183C90-174 96-121 74-105C85-53 19-41 3-57Z" fill="#80d69e" stroke="#4e9d83"/>
+   <path d="M-53-151Q-50-197-10-196M12-215Q38-208 38-188" stroke="#c3ed99" fill="none" stroke-width="14"/>
+   <path d="M0-22V-147M0-74L-33-115M0-105L32-139" stroke="#77976b" fill="none" stroke-width="7"/>
+   <path d="M-40-98l2-5M43-105l5-3M7-172l3-8M-21-131l-5-8" stroke="#51af87" fill="none" stroke-width="7"/>
+  </g>
+  <g id="window" stroke="#8aa6ad" stroke-width="3.5" stroke-linejoin="round">
+   <rect width="69" height="65" rx="4" fill="url(#glass)"/>
+   <path d="M1 48L32 1H50L8 64H1M31 64L69 6V18L40 64" stroke="none" fill="#eafafd" opacity=".72"/>
+   <path d="M34 0V65M0 19H69" stroke="#f8fff7"/><path d="M-5 67H74" stroke="#d8b994" stroke-width="8"/>
+  </g>
+  <g id="wing">
+   <rect x="258" y="413" width="485" height="255" fill="#fff2d1" stroke="#b39375" stroke-width="4"/>
+   <path d="M259 444H729M258 549H730" stroke="#f4dbb2" stroke-width="16"/>
+   <rect x="245" y="406" width="497" height="27" rx="5" fill="#ee917c" stroke="#ad7569" stroke-width="4"/>
+   <g transform="translate(283 464)"><use xlink:href="#window"/><use xlink:href="#window" x="98"/><use xlink:href="#window" x="196"/><use xlink:href="#window" x="294"/></g>
+   <g transform="translate(283 573)"><use xlink:href="#window"/><use xlink:href="#window" x="98"/><use xlink:href="#window" x="196"/><use xlink:href="#window" x="294"/></g>
+  </g>
+  <g id="hedge" stroke="#68b78b" stroke-width="4" fill="#99dc91">
+   <path d="M-25 711Q-32 625 32 635Q48 558 114 599Q170 547 217 612Q266 581 286 635Q316 590 362 622Q388 579 426 626Q486 599 486 710"/>
+   <path d="M87 627q7-14 14-3M149 606l6 6 8-6M226 651l8-10M320 637l5 7 5-8M394 619l7-3" stroke-linecap="round" fill="none" stroke-width="6"/>
+  </g>
+  <g id="flower"><path d="M0 1L-1 18M0 16Q-17 5-15 12M0 16Q17 3 15 12" stroke="#65b987" stroke-width="5" stroke-linecap="round" fill="#65b987"/><path d="M0-6V6M-6-2L6 2M-6 2L6-2" stroke="#fffdf4" stroke-linecap="round" stroke-width="11"/><circle r="4" fill="#ffcc66"/></g>
+  <path id="sprig" d="M0-4l7 6 1-14M13 3l6-6" stroke="#72bf84" stroke-linecap="round" fill="none" stroke-width="5"/>
+  <g id="corner">
+   <use xlink:href="#tree" transform="translate(342 680) scale(.89)"/>
+   <use xlink:href="#tree" transform="translate(187 668) scale(1.49)"/>
+   <use xlink:href="#tree" transform="translate(21 647) scale(1.83)"/>
+   <use xlink:href="#hedge"/>
+   <path d="M0 694Q414 631 646 682L708 940H0" fill="url(#grass)"/>
+   <use xlink:href="#flower" x="105" y="744"/><use xlink:href="#flower" x="76" y="775"/><use xlink:href="#flower" x="291" y="879"/><use xlink:href="#flower" x="446" y="784"/>
+   <use xlink:href="#sprig" x="180" y="868"/><use xlink:href="#sprig" x="244" y="757"/><use xlink:href="#sprig" x="370" y="825"/><use xlink:href="#sprig" x="512" y="896"/><use xlink:href="#sprig" x="50" y="915"/>
+  </g>
+  <g id="flags" stroke-width="3.5" stroke-linejoin="round">
+   <path d="M-8 2Q160 140 430-8" stroke="#877676" fill="none"/>
+   <path d="M19 21L70 43L28 88Z" stroke="#be7b70" fill="#ff998b"/><path d="M104 52L158 55L125 107Z" stroke="#c99b59" fill="#ffdc69"/>
+   <path d="M194 54L249 47L229 103Z" stroke="#619698" fill="#8de1c2"/><path d="M282 39L333 22L326 80Z" stroke="#ac7389" fill="#ffadbf"/>
+  </g>
+  <path id="star" d="M0-19Q3-3 16 0Q4 3 0 18Q-3 4-16 0Q-4-3 0-19Z" fill="#ffe378" stroke="#fffdf0" stroke-width="4"/>
+ </defs>
+ <rect width="1600" height="940" fill="url(#sky)"/>
+ <use xlink:href="#puff" transform="translate(-59 196) scale(1.27)"/><use xlink:href="#puff" transform="translate(331 93) scale(.52)"/>
+ <use xlink:href="#puff" transform="translate(1146 200) scale(.73)"/><use xlink:href="#puff" transform="translate(1379 86) scale(1.2)"/>
+ <path d="M0 503Q67 340 254 436Q452 276 680 465Q793 356 1037 439Q1213 285 1399 404Q1558 348 1600 432V704H0" fill="#a7decd"/>
+ <g opacity=".95">
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(1600 0) scale(-1 1)"/>
+  <path d="M672 664V387L800 313L928 387V664" fill="#ffefd3" stroke="#b5957a" stroke-width="5"/>
+  <path d="M644 390L800 300L956 390L942 411L800 332L658 411Z" fill="#f58f80" stroke="#aa726c" stroke-linejoin="round" stroke-width="5"/>
+  <circle cx="800" cy="412" r="43" fill="#fffdf5" stroke="#9d7966" stroke-width="7"/>
+  <path d="M800 381V388M800 436V443M769 412H776M824 412H831M800 393V412L816 402" stroke="#8b776d" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M732 661V550a68 68 0 0 1 136 0V661Z" stroke="#bb9779" stroke-width="6" fill="#98cdda"/>
+  <path d="M800 483V662M730 551H870" stroke-width="8" stroke="#fff6df"/>
+ </g>
+ <path d="M0 653H1600V940H0Z" fill="url(#grass)"/>
+ <path d="M707 650L347 940H1259L895 650Z" fill="#fff0c7"/>
+ <path d="M708 665L389 940M900 665L1220 940" stroke="#ffe1a1" fill="none" stroke-width="12" opacity=".68"/>
+ <path d="M690 740h86m-63 11h47m256 102h58m-76 11h31M541 912h124m324-10h56" stroke-width="9" stroke="#f6d89a" stroke-linecap="round" opacity=".7"/>
+ <use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(1600 0) scale(-1 1)"/>
+ <use xlink:href="#flags"/><use xlink:href="#flags" transform="translate(1600 0) scale(-1 1)"/>
+ <use xlink:href="#star" x="364" y="246"/><use xlink:href="#star" x="411" y="264" transform="translate(84 52) scale(.75)"/>
+ <use xlink:href="#star" x="1132" y="84"/><use xlink:href="#star" x="1272" y="311"/>
+</svg>

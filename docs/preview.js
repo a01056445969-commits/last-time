@@ -11,6 +11,14 @@
   function eyeCamera(T, data, meta) {
     const W=Number(meta.width),D=Number(meta.depth),H=Number(meta.height)||2.8;
     if(!(W>0&&D>0))return null;
+    if (data[3]?.auditorium) {
+      const camera=new T.PerspectiveCamera(54,ASPECT,.045,60);
+      camera.up.set(0,0,1);
+      camera.position.set(W/2,.56,data[3].auditorium.rise+1.71);
+      camera.lookAt(W/2,8.48,1.05);
+      camera.updateMatrixWorld(true);camera.updateProjectionMatrix();
+      return camera;
+    }
     const eye=Math.min(1.48,H-.35), margin=.32;
     const coll=(data[1]||[]).filter(v=>Array.isArray(v)&&v.length>=5);
     const movable=(data[2]||[]).map(([i,p,w,d,h])=>[p[0]-w/2,p[0]+w/2,p[1]-d/2,p[1]+d/2,p[2]+h]);
@@ -110,6 +118,15 @@
       }
     }
     if (!count) { geometries.forEach(g=>g.dispose()); material.dispose(); throw Error('표시할 도형이 없습니다'); }
+    const av=data[3]?.auditorium;
+    let stage;
+    if(av){
+      const model=global.AuditoriumStage.surface(av);
+      stage=global.AuditoriumStage.createMesh(T,model);
+      groups[1].add(stage);
+      const outline=data[0].findIndex(row=>row[0]==='av-outline');
+      if(outline>=0)groups[outline].visible=!interiorCamera;
+    }
     scene.updateMatrixWorld(true);
     const bounds = new T.Box3();
     for (const mesh of meshes) {
@@ -137,7 +154,8 @@
     const sun=new T.DirectionalLight(0xfff4dd,1.9);
     sun.position.set(-4,-6,10);
     scene.add(sun,new T.HemisphereLight(0xffffff,0x889b9c,1.85));
-    return {scene,camera:interiorCamera||camera,meshes,count,dispose(){
+    return {scene,camera:interiorCamera||camera,meshes,stage,count,dispose(){
+      if(stage){stage.geometry.dispose();stage.material.dispose();}
       meshes.forEach(m=>m.dispose());
       geometries.forEach(g=>g.dispose()); material.dispose();
     }};
@@ -174,6 +192,17 @@
           const shade=[.7,1,.85,.72,.82,.76][i];
           faces.push({q,z:q.reduce((s,v)=>s+v.z,0)/4,fill:'#'+c.clone().multiplyScalar(shade).getHexString()});
         }
+      }
+    }
+    // WebGL을 쓰지 못하는 환경에서도 곡선 상판이 남도록 삼각형을 투영한다.
+    if(prepared.stage){
+      const {geometry,matrixWorld}=prepared.stage, {position,color}=geometry.attributes;
+      const index=geometry.index.array;
+      for(let i=0;i<index.length;i+=3){
+        const q=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(position,index[i+j])
+          .applyMatrix4(matrixWorld).project(prepared.camera));
+        if((q[1].x-q[0].x)*(q[2].y-q[0].y)<=(q[1].y-q[0].y)*(q[2].x-q[0].x))continue;
+        faces.push({q,z:(q[0].z+q[1].z+q[2].z)/3,fill:'#'+c.fromBufferAttribute(color,index[i]).getHexString()});
       }
     }
     faces.sort((a,b)=>b.z-a.z);
