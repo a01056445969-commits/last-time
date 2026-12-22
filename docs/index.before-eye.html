@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>구산고등학교 · 3D 공간 탐방</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#153832;font:15px system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.035em}
+main{width:min(1080px,90%);margin:auto;padding:26px 0}header,article,section,aside{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #d6dfd9;padding-bottom:20px;font-weight:750}svg{vertical-align:middle;margin-right:10px}
+small{font:700 12px monospace;letter-spacing:.09em;color:#347363}h1{font-size:clamp(34px,4.2vw,57px);letter-spacing:-.07em;margin:40px 0 9px}p{color:#516960;margin:0 0 29px;line-height:1.6}
+section{gap:24px}a{display:block;width:50%;text-decoration:none;background:white;color:inherit;border-radius:22px;box-shadow:0 5px 22px #143b2d0d;overflow:hidden;transition:.18s;position:relative}
+a:hover,a:focus-visible{transform:translateY(-4px);box-shadow:0 12px 29px #1538321c}
+img{display:block;width:100%;aspect-ratio:1.78;object-fit:cover}article{padding:22px 25px}h2{margin:0 0 5px;font-size:25px}span{color:#61786f;font-size:14px}
+strong{position:absolute;top:17px;left:18px;background:#153832ed;padding:7px 13px;border-radius:30px;color:#c4f3ce;font:700 13px monospace}
+b{border-radius:50%;background:#def5bf;width:46px;text-align:center;line-height:46px;font-size:24px}a:hover b{background:#153832;color:white}
+aside{flex-wrap:wrap;justify-content:flex-start;gap:18px 26px;margin:34px 0 18px;font-size:14px}kbd{background:white;border:1px solid #d8e1da;padding:4px 7px;border-radius:6px;font-weight:bold;margin-right:6px}
+@media(max-width:700px){section{flex-direction:column}a{width:100%}small{font-size:10px}article{padding:16px}h1{margin-top:26px}p{font-size:14px}aside{gap:16px}}
+section{flex-wrap:wrap;justify-content:flex-start}section a{width:calc(50% - 12px)}.tile{aspect-ratio:1.78;display:grid;place-items:center;background:linear-gradient(140deg,#23443e,#477d72);color:#dff7bd;font-size:clamp(22px,3vw,40px);font-weight:bold}
+@media(max-width:700px){section a{width:100%}}</style>
+<main><header><div><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#16483c"/><path d="M7 27V13L18 7L29 13V27H22V19H14V27Z" stroke="#ddffb2" stroke-width="2" fill="none"/></svg>구산고등학교</div><small>GUSAN / DIGITAL TWIN</small></header>
+<h1>우리 학교 3D 탐방</h1><p>둘러볼 공간을 골라 보세요. 학교 내부 정보가 포함된 비공개 개발용입니다.</p>
+<section>
+<a href="play.html?room=clinic"><strong>01 / 1F</strong><img src="clinic.jpg" alt="목재 칸막이와 진찰대가 있는 보건실"><article><div><h2>보건실</h2><span>진료 공간 · 휴게실 · 사무실</span></div><b>→</b></article></a>
+<a href="play.html?room=classroom"><strong>02 / 2F</strong><img src="classroom.jpg" alt="전자칠판과 학생 책상이 있는 교실"><article><div><h2>2학년 1반</h2><span>교실 · 앞문과 뒷문 · 복도</span></div><b>→</b></article></a>
+</section>
+<aside><div><kbd>WASD</kbd>이동</div><div><kbd>↑ ↓ ← →</kbd>시야</div><div><kbd>1 – 4</kbd>시점</div><div><kbd>Space</kbd>점프</div><div><kbd>E</kbd>집기 / 놓기</div><div><kbd>Esc</kbd>공간 선택</div></aside>
+<span>교실에서 F로 앉고, 교탁 근처에서 P로 휴대폰을 제출하거나 회수해 보세요. G로 선풍기를 켜고 끌 수 있어요.</span></main><script src="three.min.js"></script><script src="preview.js"></script><script>
+fetch('catalog.json').then(r=>r.json()).then(rooms=>{
+for(let [id,meta] of Object.entries(rooms)){
+ if(['classroom','clinic'].includes(id))continue
+ let a=document.querySelector('section a').cloneNode(true)
+ a.href='play.html?room='+encodeURIComponent(id)
+ let tile=document.createElement('div');tile.className='tile';tile.textContent=meta.name
+ a.querySelector('img').replaceWith(tile)
+ a.querySelector('strong').textContent=String(document.querySelectorAll('section a').length+1).padStart(2,'0')+' / '+(meta.floor&&meta.floor!=='미지정'?meta.floor:'층 미지정')
+ a.querySelector('h2').textContent=meta.name;a.querySelector('span').textContent=meta.description
+ document.querySelector('section').append(a)
+ if(window.RoomPreview) RoomPreview.schedule(id,meta,tile)
+}
+}).catch(()=>document.querySelector('p').textContent='run.bat으로 실행하거나 catalog.json 업로드를 확인하세요.')
+</script></html>

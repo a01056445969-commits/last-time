@@ -15,14 +15,34 @@ class BuildTest(unittest.TestCase):
         before=[(self.root/'docs/rooms'/f'{x}.json').read_bytes() for x in ('clinic','classroom')]
         source=(self.root/'incoming/studyroom.json').read_bytes()
         p=self.call(); self.assertEqual(p.returncode,0,p.stdout+p.stderr)
-        self.assertEqual(set(self.catalog()),{'clinic','classroom','library','studyroom'})
+        self.assertTrue({'clinic','classroom','library','studyroom'}.issubset(self.catalog()))
         self.assertEqual(before,[(self.root/'docs/rooms'/f'{x}.json').read_bytes() for x in ('clinic','classroom')])
         self.assertEqual(source,(self.root/'incoming/studyroom.json').read_bytes())
-        nodes,fixed,items=json.loads((self.root/'docs/rooms/studyroom.json').read_text())
+        nodes,fixed,items,features=json.loads((self.root/'docs/rooms/studyroom.json').read_text())
+        self.assertEqual(len(features['lamps']),16)
+        self.assertEqual([len(l['seatSpots']) for l in features['lamps'] if l['kind']=='personal'],[1]*13)
+        self.assertEqual([len(l['seatSpots']) for l in features['lamps'] if l['kind']=='shared'],[6]*3)
+        self.assertTrue(all(not l['on'] for l in features['lamps']))
+        self.assertEqual(len(features['seats']),31)
+        self.assertEqual(len(features['doors']),1)
+        self.assertEqual(len(features['fans']),1)
+        self.assertTrue(all(0<=f['node']<len(nodes) for k in ('lamps','seats','doors','fans') for f in features[k]))
         self.assertEqual(len(items),39); self.assertEqual(len(fixed),54)
         self.assertTrue(all(n[1]<i for i,n in enumerate(nodes)))
         self.assertEqual(sum(n[0]=='student' for n in nodes),1)
         self.assertTrue(all(0<i<len(nodes) for i,*_ in items))
+    def test_science(self):
+        source=self.root/'incoming/science_lab.json'
+        if not source.exists(): self.skipTest('science_lab.json not supplied')
+        before=source.read_bytes()
+        p=self.call();self.assertEqual(p.returncode,0,p.stdout+p.stderr)
+        nodes,fixed,items,features=json.loads((self.root/'docs/rooms/science_lab.json').read_text())
+        self.assertEqual(len(features['scienceCords']),5)
+        self.assertEqual(sum(c['generated'] for c in features['scienceCords']),3)
+        self.assertEqual(len({tuple(c['anchor']) for c in features['scienceCords']}),5)
+        self.assertEqual(len(features['scienceSinks']),2)
+        self.assertEqual(len(features['seats']),31)
+        self.assertEqual(source.read_bytes(),before)
     def test_invalid(self):
         inc=self.root/'incoming'
         (inc/'broken.json').write_text('{invalid',encoding='utf8')
@@ -31,7 +51,7 @@ class BuildTest(unittest.TestCase):
         bad=json.loads((inc/'library.json').read_text());bad['spawn']=[-1,0]
         (inc/'bad_spawn.json').write_text(json.dumps(bad),encoding='utf8')
         p=self.call();self.assertEqual(p.returncode,1)
-        self.assertEqual(set(self.catalog()),{'clinic','classroom','library','studyroom'})
+        self.assertTrue({'clinic','classroom','library','studyroom'}.issubset(self.catalog()))
         for name in ('broken.json','clinic.json','unknown.json','bad_spawn.json'): self.assertIn(name,p.stdout)
     def test_missing(self):
         (self.root/'docs/rooms/clinic.json').unlink()

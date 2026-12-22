@@ -27,7 +27,7 @@ def from_scene(d):
     desc=d.get('description','자습 공간' if d.get('id')=='studyroom' else '추가 공간')
     for s in (floor,desc): need(isinstance(s,str) and 0<len(s)<100,'층/설명 오류')
     nodes=[[n,p,[0,0,0],0,[]] for n,p in [('root',-1),('room',0),('shell',0),('cut',0)]]
-    fixed=[]; items=[]; omitted={'text':0,'pointLight':0,'hidden':0}
+    fixed=[]; items=[]; features={'lamps':[], 'seats':[], 'fans':[], 'doors':[], 'fixtures':[]}; bulbs={}; shared=[]; omitted={'text':0,'pointLight':0,'hidden':0}
     def branch(n,parent,depth=0,force=False):
         need(isinstance(n,dict) and depth<60 and len(nodes)<30000,'장면 구조가 너무 깊거나 큽니다')
         if n.get('visible') is False:
@@ -35,6 +35,8 @@ def from_scene(d):
             return
         typ=n.get('type')
         if typ in ('text','pointLight'):
+            if typ=='pointLight' and n.get('name')=='reading':
+                features['lamps'].append({'position':vector(n['position'],3,'lamp position'),'on':bool(n.get('on',True)),'bulb':str(n.get('bulb',''))})
             omitted[typ]+=1
             return
         need(typ in (None,'box','ellipsoid'),'지원하지 않는 도형: '+str(typ))
@@ -42,9 +44,25 @@ def from_scene(d):
         heading=angle(n.get('heading',0),'heading')
         roll=angle(n.get('roll',0),'roll')
         pitch=angle(n.get('pitch',0),'pitch')
-        if force or any(pos) or heading or roll or pitch:
+        label=str(n.get('name','shape'))[:99]
+        object_id=str(n.get('id',''))
+        is_bulb=object_id.startswith('bulb-')
+        # The three common desks have a large uninterrupted wood tabletop.
+        is_shared=('자습실' in name or '스터디카페' in name or d.get('id')=='studyroom') and typ=='box' and n.get('texture')=='wood' and n.get('color','').lower()=='#ae7852' and len(n.get('size',[]))==3 and n['size'][0]>2 and .8<n['size'][1]<1.5 and .02<n['size'][2]<.08 and parent==1
+        is_fixture=bool(re.search(r'(sink|faucet|tap|cord|cable|socket|싱크|수도|전선|콘센트)',label+' '+object_id,re.I))
+        if force or any(pos) or heading or roll or pitch or is_bulb or is_fixture or is_shared:
             parent0=parent; parent=len(nodes)
-            nodes.append([str(n.get('name','shape'))[:99],parent0,pos,heading,[],[pitch,roll]])
+            nodes.append([label,parent0,pos,heading,[],[pitch,roll]])
+            if is_bulb: bulbs[object_id]=parent
+            if is_shared:
+                center=vector(n['center'],3,'shared tabletop center')
+                size=vector(n['size'],3,'shared tabletop size')
+                shared.append({'kind':'shared','node':parent,'position':[center[0]+pos[0],center[1]+pos[1],center[2]+pos[2]+.85], 'size':size, 'seatSpots':[],'on':False})
+            if label=='rotor':
+                features['fans'].append({'node':parent,'position':pos,'on':bool(n.get('on',False))})
+            if label=='sliding glass' and 'closedPosition' in n:
+                features['doors'].append({'node':parent,'open':pos,'closed':vector(n['closedPosition'],3,'closedPosition')})
+            if is_fixture: features['fixtures'].append({'node':parent,'name':label+' '+object_id})
         if typ:
             a,b,c=vector(n['center'],3,'center')
             w,dep,h=vector(n['size'],3,'size')
@@ -80,12 +98,34 @@ def from_scene(d):
         index=len(nodes)
         branch(copyobj,0,force=True)
         need(len(nodes)>index,'보이지 않는 소품은 지원하지 않습니다')
+        if re.search(r'chair|seat|stool|의자',obj['name'],re.I):
+            features['seats'].append({'node':index,'heading':angle(obj.get('seatHeading',0),'seatHeading'),'height':min(.50,h*.52)})
         if obj.get('movable',True): items.append([index,p,w,dep,h])
         else: fixed.append([p[0]-w/2,p[0]+w/2,p[1]-dep/2,p[1]+dep/2,p[2]+h])
     obstacles=fixed+[[p[0]-w/2,p[0]+w/2,p[1]-dep/2,p[1]+dep/2,p[2]+h] for _,p,w,dep,h in items]
     for l,r,u,t,h in obstacles:
         need(math.hypot(max(l-x,0,x-r),max(u-y,0,y-t))>.162,'시작 위치가 물체와 겹칩니다')
     need(sum(len(n[4]) for n in nodes)<=50000,'도형이 너무 많습니다')
+    for lamp in features['lamps']:
+        lamp['node']=bulbs.get(lamp.pop('bulb'),-1)
+        lamp.update(kind='personal',seatSpots=[],on=False)
+    features['lamps'].extend(shared)
+    # Assign each chair to the table in front of it; no nearest-lamp
+    # shortcut from standing positions and no cross-table switching.
+    for seat in features['seats']:
+        p=nodes[seat['node']][2]
+        candidates=[]
+        for l in features['lamps']:
+            lx,ly,_=l['position']
+            if l['kind']=='shared':
+                w,dep,_=l['size']
+                distance=math.hypot(max(0,abs(p[0]-lx)-w/2),max(0,abs(p[1]-ly)-dep/2))
+            else: distance=math.hypot(p[0]-lx,p[1]-ly)
+            if distance<.8:candidates.append((distance,l))
+        if candidates:
+            l=min(candidates,key=lambda x:x[0])[1]
+            l['seatSpots'].append(p[:2])
+    for l in shared:l.pop('size')
     meta=dict(name=name,width=W,depth=D,height=H,spawn=[x,y],floor=floor,description=desc)
-    print('  변환 알림: 장면형 JSON, 글자/개별 조명/숨김 노드 제외:',omitted,'문/스위치/재질/투명도는 정적 근사')
-    return [nodes,fixed,items],meta
+    print('  변환 알림: 장면형 JSON, 글자/조명 원형/숨김 노드 렌더링 제외:',omitted,'지원 기능 메타데이터 저장; 나머지 특수 재질/투명도는 근사')
+    return [nodes,fixed,items,features],meta

@@ -2,6 +2,7 @@
 from pathlib import Path
 import math, re, json, copy, os
 from scene_import import from_scene
+from science_geometry import identify, seat_info
 BASE=Path(__file__).resolve().parent
 OUT=BASE/'docs'
 def save(path,data):
@@ -34,23 +35,51 @@ def convert(room,hero):
     nodes[1][4].append(shape([W/2,D/2,-.1,W,D,.1,room['floorColor'],0]))
     check(all(isinstance(room[k],list) for k in ('parts','blocks','items')),'배열 형식 오류')
     check(len(room['parts'])<=50000 and len(room['items'])<=2000,'공간 데이터가 너무 큽니다')
-    for row in room['parts']:
+    sinks,cords=identify(room)
+    movable_part_ids={j for c in cords for j in [c['lineIndex'],*c['plugIndices']]}
+    for part_index,row in enumerate(room['parts']):
         check(row[0] in ('room','shell','cut'),'그룹 이름 오류')
-        nodes[['','room','shell','cut'].index(row[0])][4].append(shape(row[1:]))
+        converted=shape(row[1:])
+        if part_index not in movable_part_ids:
+            nodes[['','room','shell','cut'].index(row[0])][4].append(converted)
+    # Separate the original cord parts into two transformable groups per cord.
+    # Keep all original geometry and world positions in the fully lowered state.
+    cord_features=[]
+    for c in cords:
+        ax,ay,az=c['anchor']
+        sx,sy,sz=c.get('sourceAnchor',c['anchor'])
+        def local_part(j):
+            q=shape(room['parts'][j][1:])
+            q[:3]=[q[0]-sx,q[1]-sy,q[2]-sz]
+            return q
+        line_i=len(nodes)
+        nodes.append(['science cord',1,[ax,ay,az],0,[local_part(c['lineIndex'])]])
+        plug_i=len(nodes)
+        nodes.append(['science outlet',1,[ax,ay,az],0,[local_part(j) for j in c['plugIndices']]])
+        cord_features.append({'line':line_i,'plug':plug_i,'length':c['length'],'anchor':c['anchor'],'generated':c.get('generated',False)})
     for a,b,w,d,h in room['blocks']:
         check(all(map(num,[a,b,w,d,h])) and min(w,d,h)>0,'충돌 범위 오류')
+        # The two narrow full-height cable collision columns incorrectly
+        # block the player even when the cable retracts. Keep all other blocks.
+        if any(abs(a-c['anchor'][0])<.001 and abs(b-c['anchor'][1])<.001 and w<=.11 and d<=.11 and abs(h-c['anchor'][2])<.001 for c in cords):continue
         fixed.append([a-w/2,a+w/2,b-d/2,b+d/2,h])
     obstacles=fixed.copy()
+    seats=[]
     for obj in room['items']:
         a,b,z=obj['pos']
         w,d,h=obj['size']
         check(all(map(num,[a,b,z,w,d,h])) and min(w,d,h)>0 and isinstance(obj['name'],str),'소품 오류')
+        if re.search(r'chair|seat|stool|의자',obj['name'],re.I):
+            heading,height=seat_info(obj)
+            seats.append({'node':len(nodes),'heading':heading,'height':height})
         items.append([len(nodes),[a,b,z],w,d,h])
         nodes.append([obj['name'],0,[a,b,z],0,[shape(r) for r in obj['parts']]])
         obstacles.append([a-w/2,a+w/2,b-d/2,b+d/2,z+h])
     for l,r,u,t,h in obstacles:
         check(math.hypot(max(l-x,0,x-r),max(u-y,0,y-t))>.162,'시작 위치가 물체와 겹칩니다')
-    return [nodes,fixed,items],dict(name=room['name'],width=W,depth=D,height=H,spawn=[x,y],floor=room['floor'],description=room['description'])
+    features={'seats':seats,'scienceSinks':sinks,'scienceCords':cord_features}
+    if sinks or cords:print('  과학실 기능 연결: 수도',len(sinks),'코드',len(cords),'의자',len(seats))
+    return [nodes,fixed,items,features],dict(name=room['name'],width=W,depth=D,height=H,spawn=[x,y],floor=room['floor'],description=room['description'])
 
 def attach_hero(data, hero, hero_start):
     nodes=data[0]
