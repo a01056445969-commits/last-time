@@ -17,7 +17,30 @@ function mirror(){
   m.material.map=pcs[source].material.map;m.material.needsUpdate=true
  })
 }
-function paint(){
+function paintRemote(i){
+ const m=pcs[i];
+ m.visible=on.has(i);
+
+ if(m.visible&&!m.material.map){
+  const a=document.createElement('canvas');
+  a.width=960;
+  a.height=540;
+  const g=a.getContext('2d');
+
+  g.fillStyle='#102338';
+  g.fillRect(0,0,960,540);
+  g.fillStyle='#61e4c4';
+  g.font='bold 48px sans-serif';
+  g.fillText(name(i)+' · ON',32,80);
+  
+  const t=new T.CanvasTexture(a);
+  t.colorSpace=T.SRGBColorSpace;
+  m.material.map=t;
+  m.material.needsUpdate=true;
+ }
+ if(i===source)mirror();
+}
+ function paint(){
  const m=pcs[id];m.visible=on.has(id)
  if(m.visible){
   if(!m.material.map){
@@ -114,8 +137,39 @@ $('done').onclick=()=>panel.close()
 $('next').onclick=()=>{nextLine();paint()}
 $('download').onclick=downloadNote
 $('station').onchange=()=>{id=+$('station').value;refresh()}
-$('power').onclick=()=>{on.delete(id);refresh()}
-$('boot').onclick=()=>{on.add(id);refresh()}
+function setPower(i,v){
+ const changed=on.has(i)!==v;
+
+ if(v)on.add(i);
+ else on.delete(i);
+
+ if(!changed)return;
+
+ paintRemote(i);
+
+ if(i===id&&panel.open){
+  $('desktop').hidden=$('power').hidden=!v;
+  $('off').hidden=v;
+  paint();
+  controls();
+ }
+}
+
+pcs.forEach((_,i)=>{
+ window.GusanSocial?.bind(
+  'pc_'+i,v=>setPower(i,v)
+ );
+});
+
+$('power').onclick=()=>{
+ setPower(id,false);
+ window.GusanSocial?.publish('pc_'+id,false);
+};
+
+$('boot').onclick=()=>{
+ setPower(id,true);
+ window.GusanSocial?.publish('pc_'+id,true);
+};
 $('share').onclick=()=>{if(!on.has(id)){$('signal').textContent='먼저 PC 전원을 켜세요';return}source=id;enabled.fill(true);controls()}
 $('all').onclick=()=>{enabled.fill(!enabled.some(Boolean));controls()}
 tv.forEach((_,i)=>$('t'+i).onclick=()=>{enabled[i]=!enabled[i];controls()})
