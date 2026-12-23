@@ -151,7 +151,8 @@ ui.add('KeyT','T 보조 TV',()=>open(source))
 const lights=c.scene.children.filter(n=>n.isLight).map(n=>[n,n.intensity])
 let bright=true
 function light(v){bright=v;for(const [l,i] of lights)l.intensity=i*(v?1:.28)}
-ui.add('KeyL','L 조명',()=>light(!bright))
+window.GusanSocial?.bind('light',light);
+ui.add('KeyL','L 조명',()=>{light(!bright);window.GusanSocial?.publish('light',bright)})
 let end=0,remain=1500
 function timerText(){
  const seconds=end?Math.max(0,Math.ceil((end-Date.now())/1000)):remain

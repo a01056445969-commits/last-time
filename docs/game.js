@@ -85,7 +85,8 @@ function phone(){
  if(held||seat||hypot(x-4.05,y-7.01)>1.23)return tell('빈손으로 교탁의 검은 가방에 가까이 가세요')
  stored=!stored;tell(stored?'휴대폰을 제출했어요':'휴대폰을 돌려받았어요')
 }
-function fan(){spin=!spin;tell(spin?'선풍기 켜짐':'선풍기 꺼짐')}
+function fan(){spin=!spin;window.GusanSocial?.publish('fan',spin);tell(spin?'선풍기 켜짐':'선풍기 꺼짐')}
+if(cls)window.GusanSocial?.bind('fan',v=>{spin=v});
 $('sit').onclick=sit;$('phone').onclick=phone;$('fan').onclick=fan
 const fixtures=nodes.map(([name],i)=>({name,g:groups[i]})).filter(o=>['sliding door','rotor','fan'].includes(o.name))
 function updateClass(dt,q){
@@ -257,7 +258,7 @@ function frame(now){
  gesture.classList.toggle('playing',playing)
  net?.(now,dt,seat,playing)
  roomFeature?.cameraUpdate?.(mode===4?plan:cam)
- ren.render(scene,mode===4?plan:cam);requestAnimationFrame(frame)
+ window.GusanSocial?.frame(mode===4?plan:cam);ren.render(scene,mode===4?plan:cam);requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
 

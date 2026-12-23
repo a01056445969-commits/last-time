@@ -20,6 +20,7 @@ window.gusanMulti=function({T,scene,id,person,hero}){
   r.actor.dispose?.(trash);trash.forEach(o=>o.dispose?.());title()
  }
  function leave(){
+  window.GusanSocial?.leave();
   epoch++;active=pending=ready=false;clearTimeout(timer)
   stops.splice(0).forEach(f=>f())
   const leftAt=epoch
@@ -107,6 +108,7 @@ window.gusanMulti=function({T,scene,id,person,hero}){
      clearTimeout(timer);active=ready=true;pending=false;title()
      stops.push(D.onChildAdded(base,change,guard),D.onChildChanged(base,change,guard),D.onChildRemoved(base,s=>drop(s.key),guard))
      send(performance.now(),true)
+     window.GusanSocial?.join({D,db,id,channel:ch,slot:k,owner,hero,peers,T,offset:()=>offset});
      return
     }
    }
