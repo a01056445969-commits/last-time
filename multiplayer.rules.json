@@ -1,0 +1,47 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "members": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && root.child('members').child(auth.uid).val() === true",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (auth != null && root.child('members').child(auth.uid).val() === true && $room.matches(/^[a-z0-9_]{1,45}$/)))",
+          ".validate": "newData.hasChildren(['x','y','z','r','a','s','g','t'])",
+          "x": {
+            ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100"
+          },
+          "y": {
+            ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100"
+          },
+          "z": {
+            ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100"
+          },
+          "r": {
+            ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100"
+          },
+          "a": {
+            ".validate": "newData.isString() && newData.val().matches(/^(chiikawa|hachiware|usagi|momonga|kuri|shisa|rakko|kani)$/)"
+          },
+          "s": {
+            ".validate": "newData.isBoolean()"
+          },
+          "g": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000000"
+          },
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() >= now - 20000 && newData.val() <= now + 2000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -39,6 +39,7 @@ hero.scale.setScalar(.82)
 const person=Friends.fromURL(location.search)
 Friends.remember(person)
 const actor=TourActors.create(T,groups,H,person,makeSchoolMascot)
+const net=window.gusanMulti?.({T,scene,id,person,hero})
 const gesture=$('gesture')
 $('portrait').innerHTML=Friends.portrait(person)
 $('moveName').textContent=person.action
@@ -103,9 +104,9 @@ function updateClass(dt,q){
 function view(i){orbitY=undefined;mode=i;zoom=1;pitch=i===3?1.03:.19;if(i===4)yaw=0;groups[2].visible=i<3;groups[3].scale.z=i===4?.12:1;buttons.forEach((b,j)=>b.classList.toggle('on',j===i-1))}
 function sync(){walls=fixed.slice();for(let [i,p,w,d,h] of items){
  roomFeature?.alignItem?.(groups[i],i===held)
- if(i!==held){let {x:a,y:b,z:c}=groups[i].position;walls.push([a-w/2,a+w/2,b-d/2,b+d/2,c+h,i])}
+ if(i!==held&&!roomFeature?.inFlight?.(i)){let {x:a,y:b,z:c}=groups[i].position;walls.push([a-w/2,a+w/2,b-d/2,b+d/2,c+h,i])}
 }}
-function reset(){actor.reset();roomFeature?.reset?.();[x,y]=spawn;seat=null;stored=spin=false;angle=rot=0;v=face=yaw=held=0;z=roomFeature?.floor?.(x,y)??0;if(id==='cafeteria')face=yaw=-Math.PI/2;run=false;$('runbtn').className='';view(2);for(let [i,p] of items){scene.add(groups[i]);groups[i].position.set(...p);groups[i].rotation.z=0}sync();tell('방향키 또는 드래그로 둘러보세요')}
+function reset(){actor.reset();roomFeature?.reset?.();[x,y]=spawn;seat=null;stored=spin=false;angle=rot=0;v=face=yaw=held=0;z=roomFeature?.floor?.(x,y)??0;if(id==='cafeteria')face=yaw=-Math.PI/2;if(roomFeature?.spawnYaw!=null)face=yaw=roomFeature.spawnYaw;run=false;$('runbtn').className='';view(2);for(let [i,p] of items){scene.add(groups[i]);groups[i].position.set(...p);groups[i].rotation.z=0}sync();tell('방향키 또는 드래그로 둘러보세요')}
 function tell(s){msg=s;until=performance.now()+2200}
 buttons.forEach((b,i)=>b.onclick=()=>{i===4?reset():view(i+1);b.blur()})
 function hit(a,b,[l,r,u,t],rad=.162){return max(l-a,0,a-r)**2+max(u-b,0,b-t)**2<rad*rad}
@@ -160,7 +161,7 @@ try{roomFeature=window.RoomFeatures?.attach(featureContext)||null}catch(e){conso
 const minY=roomFeature?.minY??0,viewDepth=D-minY,centerY=(minY+D)/2
 function walkable(a,b){
  const h=ground(a,b)
- if(h>z+.00001 && !(v<=0 && h-z<.17 && roomFeature?.step?.(a,b,h)))return false
+ if(h>z+.00001 && !(v<=0 && h-z<(roomFeature?.stepLimit??.17) && roomFeature?.step?.(a,b,h)))return false
  return !roomFeature?.ceiling || max(z,h)+1.41<roomFeature.ceiling(a,b)
 }
 reset()
@@ -170,7 +171,7 @@ onpagehide=()=>{
  try{sessionStorage.setItem(slot,JSON.stringify({x,y,z,v,face,yaw,pitch,mode,held,seat,seatFacing,stored,spin,angle,rot,zoom,orbitY,points:items.map(([i])=>groups[i].position.toArray())}))}catch{}
 }
 try{
- const old=["cafeteria","vending_room"].includes(id)?null:JSON.parse(sessionStorage.getItem(slot))
+ const old=(roomFeature?.discardSavedState||["cafeteria","vending_room"].includes(id))?null:JSON.parse(sessionStorage.getItem(slot))
  if(old&&old.points.length===items.length){
  view(old.mode)
  ;({x,y,z,v,face,yaw,pitch,held,seat,seatFacing,stored,spin,angle,rot,zoom,orbitY}=old)
@@ -253,6 +254,8 @@ function frame(now){
  hdHead.rotation.x=seat?-.04:.013*Math.sin(now*.0022)
  const playing=actor.update(now,seat,held,yaw,mode)
  gesture.classList.toggle('playing',playing)
+ net?.(now,dt,seat,playing)
+ roomFeature?.cameraUpdate?.(mode===4?plan:cam)
  ren.render(scene,mode===4?plan:cam);requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

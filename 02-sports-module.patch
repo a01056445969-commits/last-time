@@ -1,0 +1,246 @@
+diff --git a/docs/features/sports_courts.js b/docs/features/sports_courts.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b84e66a70a680b6265348a76097feccd37916a9
+--- /dev/null
++++ b/docs/features/sports_courts.js
+@@ -0,0 +1,73 @@
++// 야외 체육공간 전용 기능
++RoomFeatures.register(c=>c.id==='sports_courts',(c,ui)=>{
++ const {groups,items,fixed,tell}=c
++ const balls=items.map(([i,p,w])=>({i,p,r:w/2,pos:groups[i].position,foot:c.label(i)==='풋살공'}))
++ const goals=[0,0],starts=[[7.35,10.18],[19.88,2.8],[29.13,21.15]]
++ function score(){ui.help.textContent='풋살 '+goals[0]+'  ·  농구 '+goals[1]+'  |  E 공 집기·놓기'}
++ function restore(b){b.pos.set(...b.p);b.speed=null;b.delay=0;groups[b.i].rotation.set(0,0,0);c.sync()}
++ starts.forEach(([x,y],i)=>ui.add('Digit'+(5+i),(5+i)+' '+['풋살','벤치','농구'][i],()=>{
++  if(c.state.held)return tell('공을 먼저 내려놓으세요')
++  if(c.state.seat)c.sitAt(null)
++  if(i!==1)restore(balls.find(b=>b.foot===(i===0)))
++  c.sportMove(x,y)
++ }))
++ ui.add('KeyC','C 앉기',()=>{
++  if(c.state.seat)return c.sitAt(null)
++  const {x,y}=c.state
++  const seats=fixed.filter(w=>Math.abs(w[4]-.456)<.001).map(([a,b,u,v])=>[(a+b)/2,(u+v)/2])
++  const dist=([a,b])=>Math.hypot(x-a,y-b)
++  const p=seats.sort((a,b)=>dist(a)-dist(b))[0]
++  if(!p||dist(p)>1.2)return tell('벤치로 가까이 가세요')
++  const s=Math.sign(p[0]-18.32)
++  c.sitAt({x:p[0]+s*.11,y:Math.max(p[1]-.71,Math.min(p[1]+.71,y))},s*Math.PI/2,.456)
++  if(c.state.seat)tell('C · 일어나기')
++ })
++ function candidate(){
++  const {x,y,z}=c.state
++  return balls.find(b=>!b.delay&&Math.hypot(x-b.pos.x,y-b.pos.y)<1.15&&Math.abs(z-b.pos.z)<1&&c.clear(b.pos.x,b.pos.y,b.i))?.i||0
++ }
++ function blocked(x,y,z,r){
++  return x<r||y<r||x>38.02-r||y>29-r||fixed.some(([l,h,u,v,t])=>z<t&&x>l-r&&x<h+r&&y>u-r&&y<v+r)
++ }
++ ui.add('KeyF','F 킥 / 슛',()=>{
++  const {x,y,z,held,seat}=c.state
++  if(seat)return c.sitAt(null)
++  const b=balls.find(o=>o.i===(held||candidate()))
++  if(!b)return tell('공에서 1.15m 이내로 다가가세요')
++  const [yaw,fast]=c.sportAim()
++  let u=Math.sin(yaw),v=Math.cos(yaw)
++  const X=x+.38*u,Y=y+.38*v,Z=z+(b.foot?.12:1.58)
++  if(blocked(X,Y,Z-b.r,b.r))return tell('펜스에서 떨어져 주세요')
++  const dx=(b.foot?7.86:29.62)-X, dy=(b.foot?[1.5,20.5]:[3.075,25.925]).map(n=>n-Y)
++  const cos=d=>(dx*u+d*v)/Math.max(.001,Math.hypot(dx,d))
++  const d=dy.sort((a,b)=>cos(b)-cos(a))[0],distance=Math.hypot(dx,d)
++  if(!b.foot&&(distance<1||distance>12||cos(d)<.788))return tell('골대에서 1~12m 거리로 이동해 골대를 향하세요')
++  if(cos(d)>Math.cos((b.foot?5:12)*Math.PI/180)){u=dx/distance;v=d/distance}
++  const top=3.05+Math.max(1.2,distance*.235),rise=Math.sqrt(2*(top-Z)/9.81)
++  const speed=b.foot?(fast?14.5:11.8):distance/(rise+Math.sqrt(2*(top-3.05)/9.81))
++  b.pos.set(X,Y,Z-b.r);b.speed=[u*speed,v*speed,b.foot?(fast?4.6:3.22):rise*9.81];c.release()
++ })
++ function move(b,dt){
++  const p=b.pos,r=b.r,a=b.speed,old=p.z+r,prev=p.y
++  a[2]-=9.81*dt;p.z+=a[2]*dt
++  if(p.z<.003){p.z=.003;a[2]=Math.abs(a[2])*(b.foot?.48:.69);if(a[2]<.32)a[2]=0
++   a[0]*=Math.exp(-2*dt);a[1]*=Math.exp(-2*dt)}
++  if(blocked(p.x+a[0]*dt,p.y,p.z,r))a[0]*=-.58;else p.x+=a[0]*dt
++  if(blocked(p.x,p.y+a[1]*dt,p.z,r))a[1]*=-.58;else p.y+=a[1]*dt
++  const goal=b.foot?Math.abs(p.x-7.86)<1.49&&p.z+2*r<2.13&&((prev>1.5&&p.y<=1.5)||(prev<20.5&&p.y>=20.5)):
++    old>3.05&&p.z+r<=3.05&&[3.075,25.925].some(y=>Math.hypot(p.x-29.62,p.y-y)<.13)
++  if(goal){goals[b.foot?0:1]++;score();tell(b.foot?'골!':'슛 성공!');b.delay=1.42;b.speed=null}
++  else if(Math.hypot(...a)<.12)b.speed=null
++ }
++ score()
++ return {candidate,update(dt){
++  for(const b of balls){
++   if(c.state.held===b.i){b.speed=null;continue}
++   if(b.delay){b.delay-=dt;if(b.delay<=0)restore(b);continue}
++   if(!b.speed)continue
++   const n=Math.ceil(dt*180)
++   for(let j=0;j<n&&b.speed;j++)move(b,dt/n)
++   c.sync()
++  }
++ },reset(){goals.fill(0);score();balls.forEach(restore)}}
++})
+diff --git a/docs/game.js b/docs/game.js
+index df9d0e16078c6eaa20001470d4cf7bf055111e31..70ab5c6a943874e47f3ff5f19690d8b0906127f1 100644
+--- a/docs/game.js
++++ b/docs/game.js
+@@ -1,77 +1,3 @@
+-// 야외 체육공간 전용 기능
+-RoomFeatures.register(c=>c.id==='sports_courts',(c,ui)=>{
+- const {groups,items,fixed,tell}=c
+- const balls=items.map(([i,p,w])=>({i,p,r:w/2,pos:groups[i].position,foot:c.label(i)==='풋살공'}))
+- const goals=[0,0],starts=[[7.35,10.18],[19.88,2.8],[29.13,21.15]]
+- function score(){ui.help.textContent='풋살 '+goals[0]+'  ·  농구 '+goals[1]+'  |  E 공 집기·놓기'}
+- function restore(b){b.pos.set(...b.p);b.speed=null;b.delay=0;groups[b.i].rotation.set(0,0,0);c.sync()}
+- starts.forEach(([x,y],i)=>ui.add('Digit'+(5+i),(5+i)+' '+['풋살','벤치','농구'][i],()=>{
+-  if(c.state.held)return tell('공을 먼저 내려놓으세요')
+-  if(c.state.seat)c.sitAt(null)
+-  if(i!==1)restore(balls.find(b=>b.foot===(i===0)))
+-  c.sportMove(x,y)
+- }))
+- ui.add('KeyC','C 앉기',()=>{
+-  if(c.state.seat)return c.sitAt(null)
+-  const {x,y}=c.state
+-  const seats=fixed.filter(w=>Math.abs(w[4]-.456)<.001).map(([a,b,u,v])=>[(a+b)/2,(u+v)/2])
+-  const dist=([a,b])=>Math.hypot(x-a,y-b)
+-  const p=seats.sort((a,b)=>dist(a)-dist(b))[0]
+-  if(!p||dist(p)>1.2)return tell('벤치로 가까이 가세요')
+-  const s=Math.sign(p[0]-18.32)
+-  c.sitAt({x:p[0]+s*.11,y:Math.max(p[1]-.71,Math.min(p[1]+.71,y))},s*Math.PI/2,.456)
+-  if(c.state.seat)tell('C · 일어나기')
+- })
+- function candidate(){
+-  const {x,y,z}=c.state
+-  return balls.find(b=>!b.delay&&Math.hypot(x-b.pos.x,y-b.pos.y)<1.15&&Math.abs(z-b.pos.z)<1&&c.clear(b.pos.x,b.pos.y,b.i))?.i||0
+- }
+- function blocked(x,y,z,r){
+-  return x<r||y<r||x>38.02-r||y>29-r||fixed.some(([l,h,u,v,t])=>z<t&&x>l-r&&x<h+r&&y>u-r&&y<v+r)
+- }
+- ui.add('KeyF','F 킥 / 슛',()=>{
+-  const {x,y,z,held,seat}=c.state
+-  if(seat)return c.sitAt(null)
+-  const b=balls.find(o=>o.i===(held||candidate()))
+-  if(!b)return tell('공에서 1.15m 이내로 다가가세요')
+-  const [yaw,fast]=c.sportAim()
+-  let u=Math.sin(yaw),v=Math.cos(yaw)
+-  const X=x+.38*u,Y=y+.38*v,Z=z+(b.foot?.12:1.58)
+-  if(blocked(X,Y,Z-b.r,b.r))return tell('펜스에서 떨어져 주세요')
+-  const dx=(b.foot?7.86:29.62)-X, dy=(b.foot?[1.5,20.5]:[3.075,25.925]).map(n=>n-Y)
+-  const cos=d=>(dx*u+d*v)/Math.max(.001,Math.hypot(dx,d))
+-  const d=dy.sort((a,b)=>cos(b)-cos(a))[0],distance=Math.hypot(dx,d)
+-  if(!b.foot&&(distance<1||distance>12||cos(d)<.788))return tell('골대에서 1~12m 거리로 이동해 골대를 향하세요')
+-  if(cos(d)>Math.cos((b.foot?5:12)*Math.PI/180)){u=dx/distance;v=d/distance}
+-  const top=3.05+Math.max(1.2,distance*.235),rise=Math.sqrt(2*(top-Z)/9.81)
+-  const speed=b.foot?(fast?14.5:11.8):distance/(rise+Math.sqrt(2*(top-3.05)/9.81))
+-  b.pos.set(X,Y,Z-b.r);b.speed=[u*speed,v*speed,b.foot?(fast?4.6:3.22):rise*9.81];c.release()
+- })
+- function move(b,dt){
+-  const p=b.pos,r=b.r,a=b.speed,old=p.z+r,prev=p.y
+-  a[2]-=9.81*dt;p.z+=a[2]*dt
+-  if(p.z<.003){p.z=.003;a[2]=Math.abs(a[2])*(b.foot?.48:.69);if(a[2]<.32)a[2]=0
+-   a[0]*=Math.exp(-2*dt);a[1]*=Math.exp(-2*dt)}
+-  if(blocked(p.x+a[0]*dt,p.y,p.z,r))a[0]*=-.58;else p.x+=a[0]*dt
+-  if(blocked(p.x,p.y+a[1]*dt,p.z,r))a[1]*=-.58;else p.y+=a[1]*dt
+-  const goal=b.foot?Math.abs(p.x-7.86)<1.49&&p.z+2*r<2.13&&((prev>1.5&&p.y<=1.5)||(prev<20.5&&p.y>=20.5)):
+-    old>3.05&&p.z+r<=3.05&&[3.075,25.925].some(y=>Math.hypot(p.x-29.62,p.y-y)<.13)
+-  if(goal){goals[b.foot?0:1]++;score();tell(b.foot?'골!':'슛 성공!');b.delay=1.42;b.speed=null}
+-  else if(Math.hypot(...a)<.12)b.speed=null
+- }
+- score()
+- return {candidate,update(dt){
+-  for(const b of balls){
+-   if(c.state.held===b.i){b.speed=null;continue}
+-   if(b.delay){b.delay-=dt;if(b.delay<=0)restore(b);continue}
+-   if(!b.speed)continue
+-   const n=Math.ceil(dt*180)
+-   for(let j=0;j<n&&b.speed;j++)move(b,dt/n)
+-   c.sync()
+-  }
+- },reset(){goals.fill(0);score();balls.forEach(restore)}}
+-})
+-
+ ;async function start(){
+ const rooms=await (await fetch('catalog.json')).json()
+ const key=new URLSearchParams(location.search).get('room')
+diff --git a/docs/play.html b/docs/play.html
+index fd9b57e6c0e0c96bc46b83ee1dfa95461f7c4768..5edb667893ae5d6421dc9e796c323ed7b6b26cb0 100644
+--- a/docs/play.html
++++ b/docs/play.html
+@@ -23,4 +23,4 @@ aside{position:fixed;right:16px;top:82px;padding:5px;border-radius:14px;backgrou
+ #book-panel button{background:#23554a;color:white;margin-top:10px}#book-panel p{font-size:12px}
+ @media(max-width:760px){#room-tools{top:108px;right:6px;max-width:190px;padding:5px}#room-tools button{font-size:11px;padding:7px}#room-tools .help{font-size:10px}}
+ </style><aside id="room-tools" hidden></aside><div id="book-panel" hidden></div>
+-<script src="features/core.js"></script><script src="features/studyroom.js?v=3"></script><script src="features/science.js?v=3"></script><script src="art.js"></script><script src="vending.js"></script><script src="cafeteria.js"></script><script src="computer_lab.js"></script><script src="broadcast_room.js"></script><script src="game.js?v=features3"></script>
+\ No newline at end of file
++<script src="features/core.js"></script><script src="features/studyroom.js?v=3"></script><script src="features/science.js?v=3"></script><script src="art.js"></script><script src="vending.js"></script><script src="cafeteria.js"></script><script src="computer_lab.js"></script><script src="broadcast_room.js"></script><script src="features/sports_courts.js"></script><script src="game.js?v=features3-sport"></script>
+\ No newline at end of file
+diff --git a/test_gameplay.js b/test_gameplay.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ed88f8b946e433e3351713b6164073df92b58a1
+--- /dev/null
++++ b/test_gameplay.js
+@@ -0,0 +1,67 @@
++// Node에서 공통 입력과 물리를 한 프레임씩 검사한다. 브라우저 화질은 별도로 확인한다.
++const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm')
++const T=require(process.cwd()+'/docs/three.min.js')
++async function run(id,check){
++  const dom={}; let C,frame,time=1,attached,painted=[]
++  class El {
++    constructor(name=''){this.tagName=name;this.style={};this.children=[];this.classList={toggle(){}};this.hidden=false;this.textContent=''}
++    append(...ch){this.children.push(...ch)}
++    replaceChildren(...ch){this.children=ch}
++    addEventListener(){}
++    setAttribute(){}
++    blur(){}
++    getContext(){return {createRadialGradient(){return {addColorStop(){}}},arc(){},fill(){},fillRect(){},fillText(txt){painted.push(txt)},ellipse(){},quadraticCurveTo(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},scale(){},translate(){}}}
++  }
++  class Renderer{
++    constructor(){this.domElement=new El()}
++    setPixelRatio(){}setSize(){}setClearColor(){}render(){}
++  }
++  const document={body:new El('body'),getElementById(id){return dom[id]??=new El(id)},createElement:name=>new El(name),querySelectorAll:()=>Array.from({length:5},()=>new El('button')),addEventListener(){}}
++  document.getElementById("book-panel").hidden=true
++  const g={THREE:{...T,WebGLRenderer:Renderer},document,location:{search:'?room='+id},console,URLSearchParams,
++    innerWidth:1200,innerHeight:800,devicePixelRatio:1,performance:{now:()=>time},
++    requestAnimationFrame(fn){frame=fn},fetch:async url=>({json:async()=>JSON.parse(fs.readFileSync('docs/'+url,'utf8'))}),
++    sessionStorage:{getItem(){return null},setItem(){}}}
++  g.window=g
++  vm.createContext(g)
++  // HTML과 같은 순서로 실제 기능을 등록한다. 그리기와 DOM만 모의 처리한다.
++  const html=fs.readFileSync('docs/play.html','utf8')
++  const scripts=[...html.matchAll(/<script\s+src="([^"?]+)/g)].map(m=>m[1])
++  for(const file of scripts){
++    if(file==='three.min.js')continue
++    if(file==='game.js'){
++      const attach=g.RoomFeatures.attach
++      g.RoomFeatures.attach=c=>{C=c;return attached=attach(c)}
++    }
++    vm.runInContext(fs.readFileSync('docs/'+file,'utf8'),g,{filename:file})
++  }
++  const advance=(n=1)=>{for(let i=0;i<n;i++){time+=1000/60;frame(time)}}
++  function key(k,n=0){
++   const e={target:{matches:()=>false},code:k.length===1?'Key'+k:k,preventDefault(){}}
++   g.onkeydown(e);advance(n);g.onkeyup(e)
++  }
++  function close(a,b){assert.ok(Math.abs(a-b)<.025,a+' != '+b)}
++  function here(x,y){C.sportMove(x,y);advance(20);close(C.state.x,x);close(C.state.y,y)}
++  await new Promise(resolve=>setImmediate(resolve))
++  assert(attached&&frame, id+' 기능 연결 실패')
++  check({C,advance,key,here,close,document,painted,dom})
++}
++function sports({C,key,close}){
++  key('Digit5',1)
++  close(C.state.x,7.35);close(C.state.y,10.18)
++  key('E',1);assert.equal(C.label(C.state.held),'풋살공')
++  key('Digit6',1);close(C.state.x,7.35)
++  key('F',1);assert.equal(C.state.held,0)
++  key('Digit6',1)
++  close(C.state.x,19.88);close(C.state.y,2.8)
++  key('C',1);assert(C.state.seat)
++  key('C',1);assert(!C.state.seat)
++  key('Digit7',1)
++  close(C.state.x,29.13);close(C.state.y,21.15)
++  key('E',1);assert.equal(C.label(C.state.held),'농구공')
++  key('F',1);assert.equal(C.state.held,0)
++  key('R',1);close(C.state.x,7.35);close(C.state.y,10.18)
++  for (const [i,start] of C.items)assert.deepEqual(C.groups[i].position.toArray(),start)
++  console.log('PASS 체육공간 5·6·7 이동, 공 집기, 킥·슛, 벤치 착석, 초기화')
++}
++run('sports_courts',sports).catch(error=>{console.error(error);process.exitCode=1})

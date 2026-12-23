@@ -56,4 +56,48 @@ aside{position:fixed;right:16px;top:82px;padding:5px;border-radius:14px;backgrou
 }
 @media(max-width:510px){body:has(#room-tools[data-room="auditorium"]) #hint{font-size:11px;white-space:normal;text-align:center;width:max-content;max-width:86vw}}
 </style><aside id="room-tools" hidden></aside><div id="book-panel" hidden></div>
-<script src="features/core.js"></script><script src="features/studyroom.js?v=3"></script><script src="features/science.js?v=3"></script><script src="art.js"></script><script src="vending.js"></script><script src="cafeteria.js"></script><script src="computer_lab.js"></script><script src="broadcast_room.js"></script><script src="features/sports_courts.js"></script><script src="features/auditorium_stage.js"></script><script src="features/auditorium.js?v=arc1"></script><script src="friends.js"></script><script src="mascot.js"></script><script src="actors.js"></script><script src="game.js?v=friends5"></script>
+<style>
+#room-tools[data-room="gymnasium"]{width:min(219px,34vw);gap:5px}
+#room-tools[data-room="gymnasium"] .tool-buttons{flex-wrap:nowrap}
+#room-tools[data-room="gymnasium"] button{flex:1;font-size:13px;white-space:nowrap;min-height:37px;padding:7px;color:white}
+#room-tools[data-room="gymnasium"] .help{font-size:12px;line-height:1.42;word-break:keep-all;color:#e1f4ed}
+@media(max-width:760px),(max-height:520px){
+ #room-tools[data-room="gymnasium"]{width:163px;right:8px;top:59px;left:auto;gap:4px;padding:6px}
+ #room-tools[data-room="gymnasium"] button{min-height:35px;font-size:12px;padding:6px 3px}
+ #room-tools[data-room="gymnasium"] .help{font-size:10.5px}
+}
+@media(max-width:640px){#room-tools[data-room="gymnasium"]{top:102px}}
+@media(max-height:450px) and (max-width:640px){#room-tools[data-room="gymnasium"]{top:95px;width:148px}}
+</style>
+<script src="features/core.js"></script><script src="features/gymnasium.js?v=1"></script><style>
+#room-tools[data-room="music_room"]{width:min(246px,40vw)}
+#room-tools[data-room="music_room"] .tool-buttons{flex-wrap:nowrap}
+#room-tools[data-room="music_room"] button{flex:auto;white-space:nowrap;min-height:36px;padding:7px 5px}
+#room-tools[data-room="music_room"] .help{word-break:keep-all;font-size:12px}
+@media(max-width:760px),(max-height:520px){
+ #room-tools[data-room="music_room"]{top:62px;left:auto;right:7px;width:188px;padding:6px}
+ #room-tools[data-room="music_room"] .help{font-size:10.5px}
+ #room-tools[data-room="music_room"] button{font-size:11px;padding:5px 3px}
+}
+@media(max-width:640px){#room-tools[data-room="music_room"]{top:102px}}
+</style>
+<script src="features/music_room.js?v=1"></script><script src="features/studyroom.js?v=3"></script><style>
+#room-tools[data-room="tech_lab"]{width:214px;gap:5px}
+#room-tools[data-room="tech_lab"] .tool-buttons{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#room-tools[data-room="tech_lab"] button{padding:8px 4px;font-size:13px;min-height:36px}
+#room-tools[data-room="tech_lab"] button:first-child{background:#bdf069;color:#103c35;font-weight:800}
+#room-tools[data-room="tech_lab"] .help{font-size:12px;word-break:keep-all;color:#e2efe9}
+#tech-practice:not([hidden]){display:flex;flex-direction:column;position:fixed;inset:0;z-index:1000;background:#103733}
+#tech-practice>div{display:flex;align-items:center;gap:12px;padding:4px 10px;color:#d2eadf;font-size:12px}
+#tech-practice button{padding:9px 13px;border-radius:9px;background:#cafa67;color:#0b3a34;font-size:13px;font-weight:800}
+#tech-practice iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:#f4f7f4;touch-action:auto}
+@media(max-width:760px),(max-height:520px){
+ #room-tools[data-room="tech_lab"]{top:60px;left:auto;right:7px;width:154px;padding:6px}
+ #room-tools[data-room="tech_lab"] .help{font-size:10.5px}
+ #room-tools[data-room="tech_lab"] button{font-size:11px;min-height:33px;padding:4px 3px}
+}
+@media(max-width:640px){#room-tools[data-room="tech_lab"]{top:103px}}
+@media(max-width:450px){#tech-practice span{display:none}}
+@media(max-height:430px){#room-tools[data-room="tech_lab"] .help{display:none}}
+</style>
+<script src="features/tech_lab.js?v=1"></script><script src="features/science.js?v=3"></script><script src="art.js"></script><script src="vending.js"></script><script src="cafeteria.js"></script><script src="computer_lab.js"></script><script src="broadcast_room.js"></script><script src="features/sports_courts.js"></script><script src="features/auditorium_stage.js"></script><script src="features/auditorium.js?v=arc1"></script><script src="friends.js"></script><script src="mascot.js"></script><script src="actors.js"></script><script src="gusan-multi.js"></script><script src="game.js?v=friends5"></script>
