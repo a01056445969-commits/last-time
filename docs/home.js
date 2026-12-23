@@ -108,7 +108,8 @@ function element(tag,text,className){
   if(className)el.className=className
   return el
 }
-function link(card){card.href='play.html?room='+encodeURIComponent(card.dataset.room)+'&avatar='+chosen.id}
+const mode=()=>new URLSearchParams(location.search).get('multi')==='1'?'&multi=1':''
+function link(card){card.href='play.html?room='+encodeURIComponent(card.dataset.room)+'&avatar='+chosen.id+mode()}
 async function rooms(){
   $('selected').innerHTML=portrait(chosen)+'<span>'+chosen.name+'</span>'
   $('selected').style.setProperty('--tint',chosen.tint)
@@ -138,6 +139,7 @@ async function rooms(){
   }catch(err){$('notice').textContent='공간 목록을 열지 못했어. app.py로 서버를 실행하거나 단일 HTML 파일을 열어 줘.'}
 }
 function show(){
+  $('roomHeading').textContent=mode()?'멀티 · 어디로 갈까?':'어디로 갈까?'
   const screen=location.hash==='#rooms'?'rooms':location.hash==='#friends'?'friends':'home'
   for(const page of ['home','friends','rooms'])$(page).hidden=page!==screen
   if(screen!=='friends'){scene?.dispose();scene=null}
@@ -148,12 +150,13 @@ function show(){
   }
   window.scrollTo(0,0)
 }
-function go(page){
-  const query=page==='home'?'':'?avatar='+chosen.id+'#'+page
+function go(page,flag=mode()){
+  const query=page==='home'?'':'?avatar='+chosen.id+flag+'#'+page
   history.pushState(null,'',location.pathname+query)
   show()
 }
-$('start').onclick=()=>go('friends')
+$('start').onclick=()=>go('friends','')
+$('together').onclick=()=>go('friends','&multi=1')
 $('homeLink').onclick=$('restart').onclick=()=>go('home')
 $('choose').onclick=()=>{remember(chosen);go('rooms')}
 $('again').onclick=$('selected').onclick=()=>go('friends')
@@ -166,3 +169,4 @@ window.addEventListener('keydown',e=>{
 })
 show()
 })()
+

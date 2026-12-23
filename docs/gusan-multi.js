@@ -1,14 +1,16 @@
-// 구산고 탐방 • 승인된 기기만 같은 공간에서 서로 표시
+// 구산고 탐방 · 공간별 자동 채널
 window.gusanMulti=function({T,scene,id,person,hero}){
  if(!window.addEventListener || !/^https?:$/.test(location.protocol))return
  const config={"apiKey": "AIzaSyCuLih8_X3tWBhtxyN4y6JuBXCS552jdHU", "projectId": "gusan-multiplayer", "appId": "1:891611336948:web:bb689cfe0ddf9bf7ea0ea1", "databaseURL": "https://gusan-multiplayer-default-rtdb.asia-southeast1.firebasedatabase.app", "authDomain": "gusan-multiplayer.firebaseapp.com", "messagingSenderId": "891611336948"}
+ if(new URLSearchParams(location.search).get('multi')!=='1')return
  const btn=document.createElement('button')
  btn.type='button'
  Object.assign(btn.style,{position:'fixed',left:'8px',top:'45%',padding:'9px',borderRadius:'16px',background:'#154455',color:'white',fontSize:'12px',zIndex:20})
  document.body.append(btn)
  const peers=new Map()
  let pending=false,active=false,ready=false,owner='',DB,db,me,auth,modules,epoch=0,stops=[],timer,offset=0,last='',sent=0,check=0,seq=0,was=false,pose
- function title(){btn.textContent=pending?'접속 중…':active?(ready?'멀티 '+(1+peers.size)+'명 · 끝내기':'재연결 중 · 종료'):'멀티 입장'}
+ let channel=0,slot='',resume=true
+ function title(){btn.textContent=pending?'배정 중 · 취소':active?channel+'번 방 · '+(1+peers.size)+'/8명 · 나가기':'멀티 재입장'}
  title()
  function drop(k){
   const r=peers.get(k);if(!r)return
@@ -20,23 +22,26 @@ window.gusanMulti=function({T,scene,id,person,hero}){
  function leave(){
   epoch++;active=pending=ready=false;clearTimeout(timer)
   stops.splice(0).forEach(f=>f())
-  if(me){DB.remove(me).catch(()=>{});me=null}
+  const leftAt=epoch
+  const close=()=>{if(db&&leftAt===epoch)DB.goOffline(db)}
+  if(me){DB.remove(me).catch(()=>{}).finally(close);me=null;setTimeout(close,900)}
+  else close()
   for(const k of [...peers.keys()])drop(k)
   title()
  }
  function fail(e){
-  leave()
+  resume=false;leave()
   const reason=String(e?.code||e?.message||e)
-  alert('멀티 연결 실패 · '+reason.slice(0,135)+'\n인증, 승인 목록, 데이터베이스 주소와 규칙을 확인해 주세요.')
+  alert('멀티 연결 실패 · '+reason.slice(0,135)+'\n혼자 탐방할 수 있어요. 잠시 후 멀티 재입장을 눌러 주세요.')
  }
  function change(s){
-  if(!active||s.key===owner)return
+  if(!active||s.key===slot)return
   const v=s.val(),p=Friends.find(v?.a)
   if(!p||![v.x,v.y,v.z,v.r,v.t].every(Number.isFinite)||Date.now()+offset-v.t>30000)return drop(s.key)
   if(peers.get(s.key)?.p!==p)drop(s.key)
   let r=peers.get(s.key)
   if(!r){
-   if(peers.size>=9)return
+   if(peers.size>=7)return
    const g=Array.from({length:7},()=>new T.Group()),root=g[0]
    root.scale.setScalar(.82)
    const actor=TourActors.create(T,g,0,p,makeSchoolMascot)
@@ -47,13 +52,13 @@ window.gusanMulti=function({T,scene,id,person,hero}){
   r.v=v
  }
  function send(now,force=false){
-  if(!active||!ready||!pose||!me||(!force&&now-check<125))return
+  if(!active||!ready||!pose||!me||(!force&&now-check<200))return
   check=now
   const str=JSON.stringify(pose)
   if(!force&&str===last&&now-sent<8000)return
   last=str;sent=now
   const n=epoch
-  DB.set(me,{...pose,t:DB.serverTimestamp()}).catch(e=>{if(epoch===n)fail(e)})
+  DB.set(me,{...pose,u:owner,t:DB.serverTimestamp()}).catch(e=>{if(epoch===n)fail(e)})
  }
  async function join(){
   if(active||pending)return leave()
@@ -69,38 +74,51 @@ window.gusanMulti=function({T,scene,id,person,hero}){
     const app=A.initializeApp(config,'gusan')
     auth=U.getAuth(app);DB=D;db=D.getDatabase(app)
    }
+   D.goOnline(db)
    await auth.authStateReady()
    const user=auth.currentUser||(await U.signInAnonymously(auth)).user
    if(n!==epoch)return
    owner=user.uid
-   const member=await D.get(D.ref(db,'members/'+owner))
-   if(n!==epoch)return
-   if(member.val()!==true){
-    leave()
-    window.prompt('승인 대기 · 이 UID를 복사해 운영자에게 보내세요. 승인 후 같은 브라우저에서 멀티 입장을 다시 눌러 주세요.',owner)
-    return
-   }
-   const base=D.ref(db,'rooms/'+id)
-   me=D.child(base,owner)
-   active=true;pending=false;title()
    stops.push(D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0))
-   stops.push(D.onChildAdded(base,change,guard),D.onChildChanged(base,change,guard),D.onChildRemoved(base,s=>drop(s.key),guard))
-   let version=0
-   stops.push(D.onValue(D.ref(db,'.info/connected'),async s=>{
-    const ver=++version
-    ready=false;title()
-    if(!s.val())return
-    try{
-     await D.onDisconnect(me).remove()
-     if(epoch!==n||ver!==version)return
-     clearTimeout(timer);ready=true;title();send(performance.now(),true)
-    }catch(e){guard(e)}
+   let seen=false
+   stops.push(D.onValue(D.ref(db,'.info/connected'),s=>{
+    if(n!==epoch)return
+    if(s.val())seen=true
+    else if(seen){leave();resume=true;if(!document.hidden)setTimeout(()=>{if(resume&&!pending&&!active&&!document.hidden)join()},2000)}
    }))
+   for(let ch=1;ch<=13&&n===epoch;ch++){
+    const base=D.ref(db,'tour2/'+id+'/c'+ch)
+    const data=(await D.get(base)).val()||{}
+    if(n!==epoch)return
+    const free=Array.from({length:8},(_,i)=>'s'+i).filter(k=>!data[k]||data[k].t<Date.now()+offset-30000)
+    while(free.length&&n===epoch){
+     const k=free.splice(Math.floor(Math.random()*free.length),1)[0]
+     const target=D.child(base,k)
+     const result=await D.runTransaction(target,old=>{
+      if(n!==epoch||old&&old.t>=Date.now()+offset-30000)return
+      const {x,y,z}=hero.position
+      return {x,y,z,r:0,s:false,g:seq,a:person.id,u:owner,t:D.serverTimestamp()}
+     },{applyLocally:false})
+     if(!result.committed)continue
+     if(n!==epoch){D.remove(target).catch(()=>{});return}
+     me=target;slot=k;channel=ch
+     await D.onDisconnect(target).remove()
+     if(n!==epoch)return
+     clearTimeout(timer);active=ready=true;pending=false;title()
+     stops.push(D.onChildAdded(base,change,guard),D.onChildChanged(base,change,guard),D.onChildRemoved(base,s=>drop(s.key),guard))
+     send(performance.now(),true)
+     return
+    }
+   }
+   guard(Error('모든 방이 가득 찼어요.'))
   }catch(e){guard(e)}
  }
- btn.onclick=()=>{btn.blur();join()}
+ btn.onclick=()=>{btn.blur();resume=!(active||pending);join()}
  window.addEventListener('pagehide',leave)
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&(pending||active))leave()})
+ function restore(){if(!document.hidden&&resume&&!active&&!pending)join()}
+ window.addEventListener('pageshow',restore)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else restore()})
+ restore()
  const round=x=>Math.round(x*100)/100
  return function(now,dt,seat,playing){
   if(playing&&!was)seq++
@@ -122,3 +140,4 @@ window.gusanMulti=function({T,scene,id,person,hero}){
   }
  }
 }
+

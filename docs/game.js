@@ -63,9 +63,10 @@ shadow.material.polygonOffset=true;shadow.material.polygonOffsetFactor=-1;shadow
 let x,y,z,v,face,yaw,pitch,mode,held,walls,zoom,step=0,jx=0,jy=0,run=false,msg='',until=0
 let roomFeature=null,seatFacing=0,orbitY;
 let seat=null,stored=false,spin=false,angle=0,rot=0
-const roomMenu='index.html?avatar='+person.id+'#rooms'
+const multiFlag=new URLSearchParams(location.search).get('multi')==='1'?'&multi=1':''
+const roomMenu='index.html?avatar='+person.id+multiFlag+'#rooms'
 $('toRooms').href=roomMenu
-$('other').href='play.html?room='+other+'&avatar='+person.id
+$('other').href='play.html?room='+other+'&avatar='+person.id+multiFlag
 $('other').textContent=rooms[other].name+' 이동 ↗'
 $('extra').hidden=!cls
 document.title=rooms[id].name+' · 먼작귀와 함께하는 구산고 탐방'
@@ -371,3 +372,4 @@ function gusanHD(T,groups,H){
  }
  return head
 }
+
