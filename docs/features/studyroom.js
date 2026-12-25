@@ -54,10 +54,13 @@ function seatedLamp(){
 function lamp(){
  if(!c.state.seat)return c.tell('F 키로 책상 의자에 먼저 앉으세요');
  const l=seatedLamp();if(!l)return c.tell('책상 앞 의자에 앉아 주세요');
- l.on=!l.on;showLamp(l);c.tell((l.kind==='shared'?'공용':'개인')+' 책상 조명 '+(l.on?'켜짐':'꺼짐'));
+ l.on=!l.on;showLamp(l);window.GusanSocial?.publish("lamp"+lamps.indexOf(l),l.on);c.tell((l.kind==='shared'?'공용':'개인')+' 책상 조명 '+(l.on?'켜짐':'꺼짐'));
 }
-function fan(){const f=ui.nearest(fans,a=>c.position(a.node),1.7);if(!f)return c.tell('선풍기 가까이 가세요');f.on=!f.on;c.tell(f.on?'선풍기 켜짐':'선풍기 꺼짐')}
-function door(){const d=ui.nearest(doors,a=>c.position(a.node),2.2);if(!d)return c.tell('미닫이문에 가까이 가세요');d.opened=!d.opened;c.tell(d.opened?'문 열기':'문 닫기')}
+function fan(){const f=ui.nearest(fans,a=>c.position(a.node),1.7);if(!f)return c.tell('선풍기 가까이 가세요');f.on=!f.on;window.GusanSocial?.publish("fan"+fans.indexOf(f),f.on);c.tell(f.on?'선풍기 켜짐':'선풍기 꺼짐')}
+function door(){const d=ui.nearest(doors,a=>c.position(a.node),2.2);if(!d)return c.tell('미닫이문에 가까이 가세요');d.opened=!d.opened;window.GusanSocial?.publish("door"+doors.indexOf(d),d.opened);c.tell(d.opened?'문 열기':'문 닫기')}
+lamps.forEach((l,i)=>window.GusanSocial?.bind("lamp"+i,v=>{l.on=v;showLamp(l)}));
+fans.forEach((f,i)=>window.GusanSocial?.bind("fan"+i,v=>{f.on=v}));
+doors.forEach((d,i)=>window.GusanSocial?.bind("door"+i,v=>{d.opened=v}));
 const sit=ui.add('KeyF','F 앉기',()=>ui.sit());
 const lampButton=ui.add('KeyL','L 조명',lamp);ui.add('KeyG','G 선풍기',fan);ui.add('KeyO','O 문',door);ui.add('KeyB','B 책·펜',book);
 ui.help.textContent='F 책상 의자에 앉기 → L 해당 책상 조명 · G 선풍기 · O 문 · B 학습';
