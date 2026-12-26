@@ -59,6 +59,8 @@ hr{border:none;border-top:1px solid var(--line);margin:24px 0 18px}
 #status:empty,#loginMessage:empty{display:none}
 #status.failed{background:#873921}
 @media(max-width:720px){main{padding-top:22px}.grid{grid-template-columns:1fr;gap:14px}.panel{padding:19px}header>div{padding:12px 0}.brand{font-size:15px}.line{gap:8px}a{font-size:13px}#login{margin-top:15px}}
+#planned8{white-space:pre-line;background:#eff7f4;padding:16px;border-radius:12px;margin-top:20px;overflow-wrap:anywhere}
+.queueLine{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;overflow-wrap:anywhere}.queueLine p{white-space:pre-wrap;font-size:16px;margin:8px 0}.queueLine button{margin:4px}
 </style>
 </head>
 <body>
@@ -77,8 +79,8 @@ hr{border:none;border-top:1px solid var(--line);margin:24px 0 18px}
 <p id="loginMessage" role="alert"></p>
 </form>
 <section id="dashboard" hidden>
-<div class="line"><div><b class="tag">학생회 운영실</b><h1>멀티플레이 관리</h1><p id="emailTag"></p></div><div class="bar"><span id="network">연결 중</span><button class="secondary" id="logout">로그아웃</button></div></div>
-<div class="grid">
+<div class="line"><div><b class="tag">학생회 운영실</b><h1>탐방 운영 관리</h1><p id="emailTag"></p></div><div class="bar"><span id="network">연결 중</span><button class="secondary" id="logout">로그아웃</button></div></div>
+<div class="grid" id="adminOnly8">
 <div>
 <section class="panel">
 <h2>전체 공지와 행사</h2>
@@ -106,10 +108,28 @@ hr{border:none;border-top:1px solid var(--line);margin:24px 0 18px}
 <div class="action"><button class="secondary" id="roomRecall">다시 불러오기</button><button id="saveRoom">공간 공지 저장</button></div>
 <hr>
 <div class="action"><span id="localState" class="stat"></span><button id="toggleRoom" class="warn">채팅 중지</button></div>
-<div class="action"><small>채팅 기록은 따로 수집하지 않습니다.</small><button id="erase" class="secondary">말풍선 지우기</button></div>
+<div class="action"><small>신고한 말풍선만 검토를 위해 별도 보관합니다.</small><button id="erase" class="secondary">말풍선 지우기</button></div>
 </section>
 </div>
 </div>
+<div class="grid">
+<div><section class="panel">
+<b class="tag">학생회 소식 · 한국 시간</b><h2>예약 안내와 행사</h2>
+<p>시작 시각에 표시하고 종료 시각에 숨겨요. 예약 내용도 공개 데이터예요. 개인정보와 비공개 일정은 입력하지 마세요.</p>
+<label for="position8">안내 번호</label><select id="position8"></select>
+<label for="scope8">게시 범위</label><select id="scope8"></select>
+<label for="from8">시작</label><input type="datetime-local" id="from8">
+<label for="to8">종료</label><input type="datetime-local" id="to8">
+<label for="message8">학생에게 보일 내용 · 140자까지</label><textarea id="message8" maxlength="140" rows="3"></textarea>
+<div class="action"><button id="restore8" class="secondary">다시 불러오기</button><button id="delete8" class="warn">내리기</button><button id="schedule8">저장</button></div>
+<p id="planned8"></p></section></div>
+<div><section class="panel"><h2>이번 주 추천 공간</h2>
+<p>공간 선택 화면에서 추천한 미션으로 바로 이동해요.</p>
+<label for="recommend8">현재 추천 · <span id="active8"></span></label><select id="recommend8"></select>
+<div class="action"><button id="feature8">추천 저장</button><a href="index.html#rooms" target="_blank" rel="noopener">학생 화면 ↗</a></div></section>
+<section class="panel" id="reportOnly8"><h2>말풍선 신고함</h2>
+<p>신고 내용을 검토한 뒤 필요한 경우 해당 계정의 새 말풍선을 제한하세요. 검토를 마치면 신고를 삭제하세요. 숫자와 문자 다섯 자는 계정 식별자의 끝부분입니다.</p>
+<div id="queue8"></div></section></div></div>
 <p id="status" role="status"></p>
 </section>
 </main>
@@ -140,11 +160,96 @@ function recall(){
 function recallRoom(){
  $('roomNotice').value=local().notice||'';roomEdited=false;count()
 }
+
+// 예약 안내는 KST로 입력한다. 종료된 안내는 이용자에게 보이지 않고 재사용할 수 있다.
+const korean=ms=>new Date(ms+32400000).toISOString().slice(0,16)
+const asTime=s=>Date.parse(s+'+09:00')
+const slots=Array.from({length:8},(_,i)=>'p'+i)
+const slotName=()=>$('position8').value
+const targetName=k=>names[k]||'모든 공간'
+let editorOnly=false,reports={},mutes={},denied8=false,draft=false,clockDelta=0
+const clock=()=>Date.now()+clockDelta
+const select8=(key,entries)=>{for(const [id,n] of entries)$(key).add(new Option(n,id))}
+select8('recommend8',[['none','추천 해제'],...Object.entries(names)])
+select8('scope8',[['all','모든 공간'],...Object.entries(names)])
+select8('position8',slots.map((k,i)=>[k,'안내 '+(i+1)]))
+$('position8').value='p0'
+function recall8(){
+ const v=settings.schedule8?.[slotName()]
+ $('from8').value=korean(v?.start||clock());$('to8').value=korean(v?.end||clock()+86400000)
+ $('scope8').value=v?.room||'all';$('message8').value=v?.text||''
+ draft=false
+}
+function render8(){
+ for(const k of ['position8','scope8','from8','to8','message8','schedule8','delete8','feature8','recommend8','restore8'])$(k).disabled=!editing()
+ $('delete8').disabled=!editing()||!settings.schedule8?.[slotName()]
+ $('active8').textContent=names[settings.featured8]||'추천 없음'
+ $('planned8').textContent=slots.map((k,i)=>{
+  const a=settings.schedule8?.[k]
+  if(!a)return ''
+  const state=clock()<a.start?'예약':clock()<a.end?'게시 중':'종료'
+  return (i+1)+' · '+state+' · '+targetName(a.room)+'\n'+korean(a.start).replace('T',' ')+' ~ '+korean(a.end).replace('T',' ')+'\n'+a.text
+ }).filter(Boolean).join('\n\n')||'예약된 안내가 없어요.'
+ if(!document.createElement)return
+ const queue=$('queue8')
+ queue.replaceChildren()
+ function line(title,desc,ops){
+  const row=document.createElement('div'),h=document.createElement('strong'),p=document.createElement('p')
+  row.className='queueLine';h.textContent=title;p.textContent=desc;row.append(h,p)
+  for(const [name,fn] of ops){
+   const button=document.createElement('button')
+   button.className='secondary';button.textContent=name;button.onclick=fn;button.disabled=!editing();row.append(button)
+  }
+  queue.append(row)
+ }
+ if(denied8){queue.textContent='신고함을 열 수 없어요. V8 규칙을 확인해 주세요.';return}
+ for(const [uid,end] of Object.entries(mutes)){
+  line(end>clock()?'채팅 제한 중':'제한 종료',uid.slice(-5)+' · '+korean(end).replace('T',' ')+'까지',[[end>clock()?'제한 해제':'기록 삭제',()=>save({['mutes8/'+uid]:null},'제한 기록을 지웠어요.')]])
+ }
+ for(const [r,channels] of Object.entries(reports))for(const [ch,seats] of Object.entries(channels))for(const [k,messages] of Object.entries(seats))for(const [src,v] of Object.entries(messages)){
+  const path='reports8/'+r+'/'+ch+'/'+k+'/'+src
+  line(targetName(r)+' · '+ch.slice(1)+'번 방 · '+korean(v.t).replace('T',' ')+' · '+v.u.slice(-5),v.m,[
+   ['10분 제한',()=>{if(confirm('해당 계정의 새 말풍선을 10분간 제한할까요?'))save({['mutes8/'+v.u]:clock()+600000},'말풍선을 10분간 제한했어요.')}],
+   ['검토 완료 · 삭제',()=>{if(confirm('신고 내용을 삭제할까요?'))save({[path]:null},'신고를 삭제했어요.')}]
+  ])
+ }
+ if(!queue.children.length)queue.textContent='대기 중인 신고나 제한이 없어요.'
+}
+function watch8(valid){
+ const error=()=>{if(valid()){denied8=true;render8()}}
+ for(const k of ['reports8','mutes8','.info/serverTimeOffset'])off.push(D.onValue(D.ref(db,k),s=>{
+  if(!valid())return
+  if(k==='reports8')reports=s.val()||{}
+  else if(k==='mutes8')mutes=s.val()||{}
+  else clockDelta=Number(s.val())||0
+  render8()
+ },error))
+}
+$('restore8').onclick=recall8
+let lastPosition=slotName()
+$('position8').onchange=()=>{
+ if(draft&&!confirm('작성 중인 예약 안내를 닫을까요?')){$('position8').value=lastPosition;return}
+ lastPosition=slotName();recall8();render8()
+}
+for(const k of ['from8','to8','message8','scope8'])$(k).oninput=()=>{draft=true}
+$('schedule8').onclick=()=>{
+ const start=asTime($('from8').value),end=asTime($('to8').value),text=$('message8').value.trim(),room=$('scope8').value
+ if(!text||text.length>140||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>4102444800000||end<=start||end<=clock())return say('안내와 시작·종료 시각을 확인해 주세요. 종료는 현재와 시작 시각보다 뒤여야 해요.',true)
+ if(settings.schedule8?.[slotName()]&&!confirm('기존 안내를 바꿀까요?'))return
+ return save({['settings/schedule8/'+slotName()]:{start,end,text,room}},'예약 안내를 저장했어요.',recall8)
+}
+$('delete8').onclick=()=>{if(confirm('선택한 안내를 내릴까요?'))return save({['settings/schedule8/'+slotName()]:null},'예약 안내를 내렸어요.',recall8)}
+$('feature8').onclick=()=>save({'settings/featured8':$('recommend8').value},'추천 공간을 저장했어요.')
+window.setInterval?.(()=>{if(permitted&&!busy)render8()},30000)
+
+
 function render(){
+ render8()
  const stop=settings.chatEnabled===false,paused=local().paused===true
  $('network').textContent=connected&&loaded?'실시간 연결됨':'연결 대기 중'
  $('network').className=connected&&loaded?'good':''
- for(const k of actions)$(k).disabled=!editing()
+ $('adminOnly8').hidden=$('reportOnly8').hidden=editorOnly
+ for(const k of actions)$(k).disabled=editorOnly||!editing()
  $('globalState').textContent=stop?'사용 중지':'사용 가능'
  $('globalState').classList.toggle('stopped',stop)
  $('toggleAll').textContent=stop?'전체 채팅 재개':'전체 채팅 중지'
@@ -153,7 +258,7 @@ function render(){
  $('localState').classList.toggle('stopped',stop||paused)
  $('toggleRoom').textContent=paused?'이 공간 재개':'이 공간 중지'
  $('toggleRoom').className=paused?'secondary':'warn'
- $('toggleRoom').disabled=!editing()||stop
+ $('toggleRoom').disabled=editorOnly||!editing()||stop
  $('current').textContent=[settings.notice,settings.event&&'행사 · '+settings.event,local().notice&&names[room()]+' · '+local().notice].filter(Boolean).join('\n')||'게시된 공지가 없습니다.'
 }
 async function initialize(){
@@ -166,6 +271,7 @@ async function initialize(){
 async function logout(reason=''){
  session++;off.splice(0).forEach(fn=>fn())
  permitted=connected=loaded=busy=edited=roomEdited=false;settings={}
+ editorOnly=false;reports={};mutes={};clockDelta=0;denied8=false;draft=false;recall8();$('recommend8').value='none'
  $('dashboard').hidden=true;$('login').hidden=false
  $('emailTag').textContent=$('password').value=$('current').textContent=''
  fields.forEach(k=>$(k).value='')
@@ -190,12 +296,11 @@ $('login').onsubmit=async e=>{
   if(user.isAnonymous)throw Error('permission')
   const valid=()=>key===session
   const denied=()=>{if(valid())logout('학생회 권한을 확인할 수 없어요. 담당자에게 계정 등록과 규칙을 확인해 달라고 하세요.')}
-  off.push(D.onValue(D.ref(db,'admins/'+user.uid),s=>{
-   if(!valid())return
-   if(s.val()!==true){denied();return}
-   if(permitted)return
-   permitted=true
-   $('emailTag').textContent=mail
+  function allow(limited){
+   if(!valid()||permitted)return
+   permitted=true;editorOnly=limited
+   if(!limited)watch8(valid)
+   $('emailTag').textContent=mail+(limited?' · 공지 편집자':' · 관리자')
    $('login').hidden=true;$('dashboard').hidden=false
    render()
    off.push(D.onValue(D.ref(db,'.info/connected'),s=>{if(valid()){connected=s.val()===true;render()}}))
@@ -204,7 +309,21 @@ $('login').onsubmit=async e=>{
     settings=s.val()||{};loaded=true
     if(!edited)recall()
     if(!roomEdited)recallRoom()
+    if(!draft)recall8()
     render()
+   },denied))
+  }
+  let checkingEditor=false
+  off.push(D.onValue(D.ref(db,'admins/'+user.uid),s=>{
+   if(!valid())return
+   if(s.val()===true){allow(false);return}
+   if(permitted&&!editorOnly){denied();return}
+   if(checkingEditor)return
+   checkingEditor=true
+   off.push(D.onValue(D.ref(db,'editors8/'+user.uid),v=>{
+    if(!valid()||permitted&&!editorOnly)return
+    if(v.val()===true)allow(true)
+    else denied()
    },denied))
   },denied))
  }catch(err){
@@ -212,7 +331,7 @@ $('login').onsubmit=async e=>{
  }
 }
 async function save(changes,success,after){
- if(!editing())return
+ if(!editing()||editorOnly&&Object.keys(changes).some(k=>k!=='settings/featured8'&&!/^settings\/schedule8\/p[0-7]$/.test(k)))return
  const key=session
  busy=true;render();say('저장 중…')
  try{
@@ -220,7 +339,7 @@ async function save(changes,success,after){
   if(key!==session)return
   after?.();say(success)
  }catch(err){
-  if(key===session)say('저장하지 못했어요. 관리자 권한과 Firebase V7 규칙, 네트워크를 확인하세요.',true)
+  if(key===session)say('저장하지 못했어요. 관리자 권한과 Firebase V8 규칙, 네트워크를 확인하세요.',true)
  }finally{if(key===session){busy=false;render()}}
 }
 for(const field of fields)$(field).oninput=()=>{
