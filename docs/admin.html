@@ -1,1 +1,256 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>학생회 관리센터</title><style>body{font:16px system-ui;background:#edf5f4;color:#173746;max-width:600px;margin:30px auto;padding:20px}input,button,textarea{font:inherit;padding:10px;margin:5px 0;box-sizing:border-box}input,textarea{width:100%}button{background:#175e59;color:white;border:0;border-radius:8px}section{background:white;padding:18px;border-radius:14px;margin:12px 0}label{display:block}a{color:#175e59}</style><h1>구산고 학생회 관리센터</h1><a href="index.html">탐방 홈</a><section><label>이메일<input id="email" type="email"></label><label>비밀번호<input id="pw" type="password"></label><button id="login">로그인</button> <button id="logout">로그아웃</button><p id="status" role="status"></p></section><section id="controls" hidden><label>전체 공지<textarea id="notice" maxlength="200"></textarea></label><label>행사 안내<input id="event" maxlength="120"></label><label><input style="width:auto" id="chat" type="checkbox"> 채팅 허용</label><button id="save">설정 저장</button></section><script type="module">import{initializeApp}from'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';import{getDatabase,ref,get,update}from'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';const app=initializeApp({"apiKey": "AIzaSyCuLih8_X3tWBhtxyN4y6JuBXCS552jdHU", "projectId": "gusan-multiplayer", "appId": "1:891611336948:web:bb689cfe0ddf9bf7ea0ea1", "databaseURL": "https://gusan-multiplayer-default-rtdb.asia-southeast1.firebasedatabase.app", "authDomain": "gusan-multiplayer.firebaseapp.com", "messagingSenderId": "891611336948"},'gusan-admin'),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id),msg=s=>$('status').textContent=s;let allowed=false;onAuthStateChanged(auth,async u=>{allowed=false;$('controls').hidden=true;if(!u)return msg('로그인 필요');try{if(u.isAnonymous||!(await get(ref(db,'admins/'+u.uid))).val())return msg('승인된 관리자 계정이 아닙니다.');const s=(await get(ref(db,'settings'))).val()||{};$('notice').value=s.notice||'';$('event').value=s.event||'';$('chat').checked=s.chatEnabled!==false;allowed=true;$('controls').hidden=false;msg('관리자 인증 완료')}catch{msg('권한 확인 실패')}});$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value,$('pw').value);$('pw').value=''}catch{msg('로그인 실패')}};$('logout').onclick=()=>signOut(auth);$('save').onclick=async()=>{if(!allowed)return;try{await update(ref(db,'settings'),{notice:$('notice').value,event:$('event').value,chatEnabled:$('chat').checked});msg('저장 완료')}catch{msg('저장 실패')}};</script></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>구산고 탐방 · 학생회 운영실</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;color:#162f38;background:#f1f6f5;--green:#006956;--line:#d7e4e1}
+body,h1,h2,p{margin:0}body{word-break:keep-all}
+[hidden]{display:none!important}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1040px,92vw);margin:auto}
+header>div,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{padding:16px 0}
+.brand{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:800;letter-spacing:-.6px}
+svg{width:39px;height:39px;display:block}
+a{color:var(--green);font-weight:700;text-decoration:none}
+a:hover{text-decoration:underline}
+main{padding:35px 0 70px}
+h1{font-size:clamp(25px,5vw,34px);letter-spacing:-1.25px;line-height:1.26;margin:6px 0 12px}
+h2{font-size:20px;letter-spacing:-.55px;line-height:1.4;margin:0 0 5px}
+p,small{color:#52686f}
+small{font-size:13px}
+b.tag{color:var(--green);font-size:13px;letter-spacing:.4px}
+.panel{background:white;border-radius:21px;border:1px solid var(--line);padding:26px;box-shadow:0 8px 24px #14423206}
+#login{width:min(460px,100%);margin:5vh auto 0;padding:clamp(22px,4vw,38px)}
+label{display:block;font-weight:720;margin:20px 0 6px;font-size:14px}
+input,select,textarea,button{font:inherit}
+input,select,textarea{border-radius:11px;width:100%;padding:11px 13px;background:#fbfdfc;border:1px solid #bacfc9;color:#102c34;resize:vertical;display:block;font-size:16px}
+button{cursor:pointer;border:0;border-radius:11px;color:white;background:#086451;font-weight:740;padding:11px 18px;min-height:44px}
+button:disabled{cursor:default;opacity:.52}
+button:enabled:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid #38b499;outline-offset:3px}
+.secondary{background:#e6f3ed;color:#085444}
+.warn{background:#fff1ea;color:#983c24}
+#signIn{margin:22px 0 14px;width:100%}
+#login small{display:block}
+#loginMessage{color:#993616;margin-top:12px;font-size:14px}
+#dashboard>.line{flex-wrap:wrap}
+#emailTag{overflow-wrap:anywhere}
+#network{background:#fff5d9;color:#805428;font-size:13px;font-weight:800;padding:6px 13px;border-radius:20px}
+#network.good{background:#d5f3e0;color:#186244}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+.grid>div{min-width:0;display:flex;flex-direction:column;gap:18px}
+.panel p{font-size:14px}
+.action{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px}
+.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.stat{font-size:19px;letter-spacing:-.6px;font-weight:800;margin-right:auto;color:var(--green)}
+.stat.stopped{color:#9b4c25}
+hr{border:none;border-top:1px solid var(--line);margin:24px 0 18px}
+#preview{background:#163d44;color:white;border:0;overflow-wrap:anywhere}
+#preview h2{font-size:16px;color:#96ecd0}
+#preview p{color:white;font-size:16px;white-space:pre-wrap;padding:10px 0}
+#preview small{color:#c5dddc}
+#status{position:sticky;bottom:12px;padding:11px 16px;border-radius:11px;background:#124845;color:white;box-shadow:0 3px 20px #17394223}
+#status:empty,#loginMessage:empty{display:none}
+#status.failed{background:#873921}
+@media(max-width:720px){main{padding-top:22px}.grid{grid-template-columns:1fr;gap:14px}.panel{padding:19px}header>div{padding:12px 0}.brand{font-size:15px}.line{gap:8px}a{font-size:13px}#login{margin-top:15px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">
+<svg viewBox="0 0 40 40" aria-hidden="true" fill="none"><rect width="40" height="40" rx="12" fill="#076452"/><path d="M7 17 20 9l13 8M10 16v14h20V16M17 30v-8h6v8" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/><circle cx="20" cy="16.3" r="2.3" fill="#a6f0bf"/></svg>
+구산고 탐방</div><a href="index.html">탐방 홈으로 ↗</a></div></header>
+<main>
+<form class="panel" id="login">
+<b class="tag">학생회 전용</b>
+<h1>학생회 운영실</h1>
+<p>승인된 계정으로 로그인해 멀티플레이 공지와 채팅을 관리하세요.</p>
+<label for="email">이메일</label><input required type="email" id="email" autocomplete="username" placeholder="학생회 운영 계정">
+<label for="password">비밀번호</label><input required type="password" id="password" autocomplete="current-password">
+<button id="signIn" type="submit">로그인</button>
+<small>계정 등록과 권한 부여는 프로젝트 담당자가 합니다. 사용을 마치면 로그아웃하세요.</small>
+<p id="loginMessage" role="alert"></p>
+</form>
+<section id="dashboard" hidden>
+<div class="line"><div><b class="tag">학생회 운영실</b><h1>멀티플레이 관리</h1><p id="emailTag"></p></div><div class="bar"><span id="network">연결 중</span><button class="secondary" id="logout">로그아웃</button></div></div>
+<div class="grid">
+<div>
+<section class="panel">
+<h2>전체 공지와 행사</h2>
+<p>저장하면 멀티플레이의 모든 공간에 표시됩니다. 내용을 비우고 저장하면 공지를 내립니다.</p>
+<label for="notice">공지 <small id="nLen"></small></label><textarea id="notice" rows="3" maxlength="200" placeholder="학생회 소식을 적어 주세요."></textarea>
+<label for="event">행사 <small id="eLen"></small></label><input id="event" maxlength="120" placeholder="행사 이름과 일정을 입력하세요.">
+<div class="action"><button class="secondary" id="recall">게시된 내용 불러오기</button><button id="publish">전체 공지 저장</button></div>
+</section>
+<section class="panel" id="preview">
+<h2>선택한 공간에 게시된 내용</h2><p id="current"></p>
+<small>공지에 학생 이름이나 연락처를 적지 마세요.</small>
+</section>
+</div>
+<div>
+<section class="panel">
+<h2>전체 채팅</h2>
+<p>중지하면 모든 공간의 말풍선이 사라지고 새 채팅과 컴퓨터실 메모 게시가 중단됩니다.</p>
+<div class="action"><span id="globalState" class="stat"></span><button class="warn" id="toggleAll">전체 채팅 중지</button></div>
+</section>
+<section class="panel">
+<h2>공간별 관리</h2>
+<p>선택한 공간의 모든 방에 적용됩니다.</p>
+<label for="room">공간 선택</label><select id="room"></select>
+<label for="roomNotice">이 공간의 공지 <small id="rLen"></small></label><textarea id="roomNotice" maxlength="120" rows="2" placeholder="이용 수칙이나 준비 사항을 입력하세요."></textarea>
+<div class="action"><button class="secondary" id="roomRecall">다시 불러오기</button><button id="saveRoom">공간 공지 저장</button></div>
+<hr>
+<div class="action"><span id="localState" class="stat"></span><button id="toggleRoom" class="warn">채팅 중지</button></div>
+<div class="action"><small>채팅 기록은 따로 수집하지 않습니다.</small><button id="erase" class="secondary">말풍선 지우기</button></div>
+</section>
+</div>
+</div>
+<p id="status" role="status"></p>
+</section>
+</main>
+<script>
+'use strict'
+const config={"apiKey": "AIzaSyCuLih8_X3tWBhtxyN4y6JuBXCS552jdHU", "projectId": "gusan-multiplayer", "appId": "1:891611336948:web:bb689cfe0ddf9bf7ea0ea1", "databaseURL": "https://gusan-multiplayer-default-rtdb.asia-southeast1.firebasedatabase.app", "authDomain": "gusan-multiplayer.firebaseapp.com", "messagingSenderId": "891611336948"}
+const names={"clinic": "보건실", "classroom": "교실", "art_room": "미술실", "auditorium": "시청각실", "broadcast_room": "방송실", "cafeteria": "급식실", "computer_lab": "컴퓨터실", "gymnasium": "체육관", "music_room": "음악실", "science_lab": "과학실", "shoe_lockers": "신발장", "sports_courts": "풋살장 · 휴식공간 · 농구장", "studyroom": "자습실", "tech_lab": "기술·가정실", "vending_room": "자판기 공간"}
+const $=id=>document.getElementById(id)
+const fields=['notice','event','roomNotice']
+const actions=['toggleAll','publish','room','toggleRoom','erase','saveRoom','recall','roomRecall',...fields]
+let A,U,D,auth,db,setup,off=[],session=0,permitted=false,connected=false,loaded=false,busy=false,settings={},edited=false,roomEdited=false
+const room=()=>$('room').value
+const local=()=>settings.rooms7?.[room()]||{}
+const editing=()=>permitted&&connected&&loaded&&!busy
+for(const [key,name] of Object.entries(names))$('room').add(new Option(name,key))
+$('room').value='classroom'
+function say(text,error=false){
+ $('status').textContent=text
+ $('status').className=error?'failed':''
+}
+function count(){
+ for(const [key,id,n] of [['notice','nLen',200],['event','eLen',120],['roomNotice','rLen',120]])
+  $(id).textContent='('+$(key).value.length+'/'+n+')'
+}
+function recall(){
+ $('notice').value=settings.notice||'';$('event').value=settings.event||'';edited=false;count()
+}
+function recallRoom(){
+ $('roomNotice').value=local().notice||'';roomEdited=false;count()
+}
+function render(){
+ const stop=settings.chatEnabled===false,paused=local().paused===true
+ $('network').textContent=connected&&loaded?'실시간 연결됨':'연결 대기 중'
+ $('network').className=connected&&loaded?'good':''
+ for(const k of actions)$(k).disabled=!editing()
+ $('globalState').textContent=stop?'사용 중지':'사용 가능'
+ $('globalState').classList.toggle('stopped',stop)
+ $('toggleAll').textContent=stop?'전체 채팅 재개':'전체 채팅 중지'
+ $('toggleAll').className=stop?'secondary':'warn'
+ $('localState').textContent=stop?'전체 중지 중':paused?'이 공간 중지':'사용 가능'
+ $('localState').classList.toggle('stopped',stop||paused)
+ $('toggleRoom').textContent=paused?'이 공간 재개':'이 공간 중지'
+ $('toggleRoom').className=paused?'secondary':'warn'
+ $('toggleRoom').disabled=!editing()||stop
+ $('current').textContent=[settings.notice,settings.event&&'행사 · '+settings.event,local().notice&&names[room()]+' · '+local().notice].filter(Boolean).join('\n')||'게시된 공지가 없습니다.'
+}
+async function initialize(){
+ const cdn='https://www.gstatic.com/firebasejs/13.5.1/firebase-'
+ ;[A,U,D]=await Promise.all(['app','auth','database'].map(k=>import(cdn+k+'.js')))
+ const app=A.initializeApp(config,'gusan-operations')
+ auth=U.initializeAuth(app,{persistence:U.inMemoryPersistence})
+ db=D.getDatabase(app)
+}
+async function logout(reason=''){
+ session++;off.splice(0).forEach(fn=>fn())
+ permitted=connected=loaded=busy=edited=roomEdited=false;settings={}
+ $('dashboard').hidden=true;$('login').hidden=false
+ $('emailTag').textContent=$('password').value=$('current').textContent=''
+ fields.forEach(k=>$(k).value='')
+ say('');render();$('loginMessage').textContent=reason
+ $('signIn').disabled=true
+ try{if(auth)await U.signOut(auth)}catch{$('loginMessage').textContent='로그아웃 연결 오류가 있어요. 탭을 닫아 주세요.'}
+ $('signIn').disabled=false
+}
+$('logout').onclick=()=>logout()
+$('login').onsubmit=async e=>{
+ e.preventDefault()
+ if($('signIn').disabled)return
+ const key=++session
+ $('signIn').disabled=true;$('loginMessage').textContent='계정과 학생회 권한을 확인하고 있어요.'
+ const mail=$('email').value.trim(),password=$('password').value
+ $('password').value=''
+ try{
+  setup??=initialize().catch(err=>{setup=null;throw err})
+  await setup
+  const {user}=await U.signInWithEmailAndPassword(auth,mail,password)
+  if(key!==session){await U.signOut(auth);return}
+  if(user.isAnonymous)throw Error('permission')
+  const valid=()=>key===session
+  const denied=()=>{if(valid())logout('학생회 권한을 확인할 수 없어요. 담당자에게 계정 등록과 규칙을 확인해 달라고 하세요.')}
+  off.push(D.onValue(D.ref(db,'admins/'+user.uid),s=>{
+   if(!valid())return
+   if(s.val()!==true){denied();return}
+   if(permitted)return
+   permitted=true
+   $('emailTag').textContent=mail
+   $('login').hidden=true;$('dashboard').hidden=false
+   render()
+   off.push(D.onValue(D.ref(db,'.info/connected'),s=>{if(valid()){connected=s.val()===true;render()}}))
+   off.push(D.onValue(D.ref(db,'settings'),s=>{
+    if(!valid())return
+    settings=s.val()||{};loaded=true
+    if(!edited)recall()
+    if(!roomEdited)recallRoom()
+    render()
+   },denied))
+  },denied))
+ }catch(err){
+  if(key===session)await logout(err.code==='auth/too-many-requests'?'로그인 시도가 많아요. 잠시 후 다시 시도해 주세요.':!auth?'로그인 모듈을 불러오지 못했어요. 인터넷 연결을 확인하세요.':'로그인할 수 없어요. 이메일과 비밀번호, 로그인 설정을 확인하세요.')
+ }
+}
+async function save(changes,success,after){
+ if(!editing())return
+ const key=session
+ busy=true;render();say('저장 중…')
+ try{
+  await D.update(D.ref(db),changes)
+  if(key!==session)return
+  after?.();say(success)
+ }catch(err){
+  if(key===session)say('저장하지 못했어요. 관리자 권한과 Firebase V7 규칙, 네트워크를 확인하세요.',true)
+ }finally{if(key===session){busy=false;render()}}
+}
+for(const field of fields)$(field).oninput=()=>{
+ if(field==='roomNotice')roomEdited=true
+ else edited=true
+ count()
+}
+$('recall').onclick=recall;$('roomRecall').onclick=recallRoom
+let previous=room()
+$('room').onchange=()=>{
+ if(roomEdited&&!confirm('저장하지 않은 공간 공지를 지우고 이동할까요?')){$('room').value=previous;return}
+ previous=room();recallRoom();render();say('')
+}
+$('publish').onclick=()=>save({'settings/notice':$('notice').value.trim(),'settings/event':$('event').value.trim()},'전체 공지와 행사를 저장했어요.',recall)
+$('saveRoom').onclick=()=>save({['settings/rooms7/'+room()+'/notice']:$('roomNotice').value.trim()},names[room()]+' 공지를 저장했어요.',recallRoom)
+$('toggleAll').onclick=()=>{
+ const enabled=settings.chatEnabled===false
+ if(!confirm(enabled?'전체 채팅을 재개할까요? 공간별 중지는 유지됩니다.':'전체 말풍선을 지우고 모든 공간의 채팅과 컴퓨터실 게시를 중지할까요?'))return
+ return save(enabled?{'settings/chatEnabled':true}:{'settings/chatEnabled':false,talk7:null},enabled?'전체 채팅을 재개했어요.':'전체 채팅을 중지했어요.')
+}
+$('toggleRoom').onclick=()=>{
+ const paused=!local().paused,name=names[room()]
+ if(!confirm(name+(paused?'의 말풍선을 지우고 채팅을 중지할까요?':'의 채팅을 재개할까요?')))return
+ const changes={['settings/rooms7/'+room()+'/paused']:paused}
+ if(paused)changes['talk7/'+room()]=null
+ return save(changes,name+(paused?' 채팅을 중지했어요.':' 채팅을 재개했어요.'))
+}
+$('erase').onclick=()=>{if(confirm(names[room()]+'의 모든 방에서 현재 말풍선을 지울까요?'))return save({['talk7/'+room()]:null},'현재 말풍선을 지웠어요.')}
+window.addEventListener('pagehide',()=>{if(auth)logout()})
+render()
+</script>
+</body>
+</html>
