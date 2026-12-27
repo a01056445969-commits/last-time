@@ -1,4 +1,135 @@
 <!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>구산고 캠퍼스 퀘스트</title>
+<link rel="manifest" href="campus.webmanifest">
+<link rel="icon" href="campus-192.png" type="image/png">
+<link rel="apple-touch-icon" href="campus-192.png">
+<script data-module="audio11.js">
+/* 구산고 캠퍼스 퀘스트 · 자동 재생을 시도하고 제한된 환경에서는 첫 입력으로 시작 */
+(function(g){
+'use strict'
+const Engine=g.AudioContext||g.webkitAudioContext
+if(!Engine||!g.addEventListener||!document.addEventListener)return
+const key='gusan.sound.11', phase=key+'.position'
+function read(){
+ let saved
+ try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+ const amount=(k,d)=>Number.isFinite(saved?.[k])?Math.round(Math.max(0,Math.min(100,saved[k]))):d
+ return {music:amount('music',32),fx:amount('fx',52),muted:saved?.muted===true}
+}
+let prefs=read(),ctx,track,startTime,position=0,away=false,studio=false,epoch=0,started=false
+try{let t=Number(sessionStorage.getItem(phase));if(t>=0&&t<41)position=t}catch{}
+const buses={},cache={},files={music:'courtyard.mp3',fx:'pops.wav'}
+const sounds={
+ tap:[0,.18,1.7,.46],pick:[0,.69,1.16,.7],drop:[0,.48,.81,.52],
+ paint:[0,.43,1.42,.54],jump:[1,.72,1,.72],win:[2,1.07,1,.9],
+ page:[3,1.15,1,.95],preview:[2,1.07,1,.9]
+}
+let last=-1,focusUntil=-1,unavailable=false
+function volume(k){return away||document.hidden||prefs.muted||studio?0:prefs[k]/100}
+function get(k){
+ if(cache[k])return cache[k]
+ cache[k]=fetch(files[k],{priority:k==='music'?'high':'auto'}).then(r=>{
+  if(!r.ok)throw Error(k)
+  return r.arrayBuffer()
+ }).then(b=>new Promise((resolve,reject)=>ctx.decodeAudioData(b,resolve,reject))).catch(()=>{
+  delete cache[k];unavailable=true;return null
+ })
+ return cache[k]
+}
+function save(){
+ let at=track?(ctx.currentTime-startTime+position)%track.buffer.duration:position
+ try{sessionStorage.setItem(phase,String(at))}catch{}
+ return at
+}
+function stop(){
+ if(!track)return
+ position=save()
+ track.stop();track.disconnect();track=null
+}
+function mix(){
+ if(!ctx)return
+ const id=++epoch
+ for(const k of ['music','fx']){
+  const p=buses[k].gain,n=volume(k)
+  p.cancelScheduledValues(ctx.currentTime)
+  if(!n)p.setValueAtTime(0,ctx.currentTime)
+  else p.setTargetAtTime(n,ctx.currentTime,.035)
+ }
+ if(!volume('music')){stop();return}
+ if(!track)get('music').then(b=>{
+  if(!b||id!==epoch||track||!volume('music'))return
+  track=ctx.createBufferSource()
+  track.buffer=b;track.loop=true;track.connect(buses.music)
+  position%=b.duration;startTime=ctx.currentTime
+  track.start(0,position)
+ })
+}
+function unlock(event){
+ if(event?.isTrusted===false||document.hidden||away)return
+ if(!ctx){
+  try{
+   ctx=new Engine()
+   for(const k of ['music','fx']){
+    const gain=buses[k]=ctx.createGain()
+    gain.gain.value=0;gain.connect(ctx.destination)
+   }
+  }catch{unavailable=true;ctx=null;return}
+ }
+ // 자동 재생이 보류되어도 실제 입력에서 resume을 동기적으로 다시 호출한다.
+ if(ctx.state!=='running'&&(!started||event))ctx.resume().catch(()=>{})
+ started=true
+ if(event&&volume('fx')&&!cache.fx)get('fx')
+ if(!cache.music||!track&&volume('music'))mix()
+}
+function play(name){
+ if(!ctx||!volume('fx')||!sounds[name])return
+ const now=ctx.currentTime
+ if(name==='tap'&&now-last<.105||name!=='preview'&&now<focusUntil)return
+ if(name==='win')focusUntil=now+.48
+ last=now
+ get('fx').then(b=>{
+  if(!b||!volume('fx')||ctx.currentTime-now>.65||name==='tap'&&ctx.currentTime<focusUntil)return
+  const [slot,len,rate,level]=sounds[name]
+  const s=ctx.createBufferSource(),v=ctx.createGain(),t=ctx.currentTime
+  s.buffer=b;s.playbackRate.value=rate
+  v.gain.setValueAtTime(level,t)
+  v.gain.setValueAtTime(level,t+len/rate*.7)
+  v.gain.linearRampToValueAtTime(0,t+len/rate)
+  s.connect(v);v.connect(buses.fx)
+  s.onended=()=>{s.disconnect();v.disconnect()}
+  s.start(t,slot*1.2,len)
+ })
+}
+function set(k,v){
+ if(k==='muted')prefs.muted=!!v
+ else if((k==='fx'||k==='music')&&Number.isFinite(+v))prefs[k]=Math.max(0,Math.min(100,Math.round(+v)))
+ else return
+ try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}
+ mix()
+}
+function startMusic(){
+ if(volume('music')&&!ctx)unlock()
+}
+for(const e of ['pointerdown','pointerup','touchend','keydown','click'])g.addEventListener(e,unlock,{capture:true,passive:true})
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('button,a')
+ if(!b||b.disabled||b.closest('.sound11')||e.isTrusted===false)return
+ play(b.dataset.tab==='passport'||b.textContent.includes('여권')?'page':'tap')
+},true)
+function visibility(){
+ if(!ctx){startMusic();return}
+ mix()
+ if(away||document.hidden)ctx.suspend().catch(()=>{})
+ else if(started&&ctx.state!=='running')ctx.resume().catch(()=>{})
+}
+document.addEventListener('visibilitychange',visibility)
+g.addEventListener('pagehide',()=>{away=true;visibility()})
+g.addEventListener('pageshow',()=>{away=false;visibility()})
+g.addEventListener('storage',e=>{if(e.key===key||e.key===null){prefs=read();if(ctx)mix();else startMusic()}})
+g.TourSound={play,set,volume,studio(on){studio=!!on;mix()},get settings(){return {...prefs}},get unavailable(){return unavailable}}
+startMusic()
+})(window)
+
+</script>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;overflow:hidden;background:#142736;color:white;font:600 14px system-ui,sans-serif}canvas{display:block}header,nav,footer,#actions,#joy,#hint{position:fixed;display:flex;align-items:center;gap:6px;border-radius:17px;padding:6px;background:#112432ed;box-shadow:0 4px 20px #14273425}header{top:16px;left:16px;padding:11px 16px;gap:12px}b{color:#79efd0;font-size:20px}small{color:#9ddcd6}nav{top:16px;right:16px}button{font:inherit;color:white;border:none;background:#ffffff12;border-radius:11px;padding:11px;cursor:pointer}button:hover{background:#ffffff30}.on,button:active{background:#80f2cd;color:#12313c}footer,#hint{left:50%;transform:translateX(-50%);bottom:18px;padding:12px 18px;white-space:nowrap;font-size:13px}#hint{bottom:84px;color:#9effdc}#actions,#joy{display:none}#joy{left:22px;bottom:22px;width:114px;height:114px;border-radius:60px;justify-content:center;background:#10293899;border:2px solid #ffffff75}#joy i{background:#88f2d4;width:46px;height:46px;border-radius:50%}#actions{right:18px;bottom:22px;flex-direction:column}#actions button{width:86px}
 @media(pointer:coarse),(max-width:760px){footer{display:none}#actions,#joy{display:flex}#hint{bottom:165px}header,nav{top:6px;font-size:12px}header{left:6px;padding:6px 10px}nav{right:6px}button{padding:9px}}
@@ -4789,128 +4920,6 @@ g.TourTeam10={goals,saved,receive,leave,ready(c){
  summary(){return Object.keys(goals).map(k=>(saved(k)?'✓ ':'○ ')+goals[k][0])}}
 })(window)
 
-</script><script data-module="audio11.js">
-/* 구산고 캠퍼스 퀘스트 · 첫 입력으로만 시작하는 게임 사운드 */
-(function(g){
-'use strict'
-const Engine=g.AudioContext||g.webkitAudioContext
-if(!Engine||!g.addEventListener||!document.addEventListener)return
-const key='gusan.sound.11', phase=key+'.position'
-function read(){
- let saved
- try{saved=JSON.parse(localStorage.getItem(key))}catch{}
- const amount=(k,d)=>Number.isFinite(saved?.[k])?Math.round(Math.max(0,Math.min(100,saved[k]))):d
- return {music:amount('music',32),fx:amount('fx',52),muted:saved?.muted===true}
-}
-let prefs=read(),ctx,track,startTime,position=0,away=false,studio=false,epoch=0,started=false
-try{let t=Number(sessionStorage.getItem(phase));if(t>=0&&t<41)position=t}catch{}
-const buses={},cache={},files={music:'courtyard.mp3',fx:'pops.wav'}
-const sounds={
- tap:[0,.18,1.7,.46],pick:[0,.69,1.16,.7],drop:[0,.48,.81,.52],
- paint:[0,.43,1.42,.54],jump:[1,.72,1,.72],win:[2,1.07,1,.9],
- page:[3,1.15,1,.95],preview:[2,1.07,1,.9]
-}
-let last=-1,focusUntil=-1,unavailable=false
-function volume(k){return away||document.hidden||prefs.muted||studio?0:prefs[k]/100}
-function get(k){
- if(cache[k])return cache[k]
- cache[k]=fetch(files[k]).then(r=>{
-  if(!r.ok)throw Error(k)
-  return r.arrayBuffer()
- }).then(b=>new Promise((resolve,reject)=>ctx.decodeAudioData(b,resolve,reject))).catch(()=>{
-  delete cache[k];unavailable=true;return null
- })
- return cache[k]
-}
-function save(){
- let at=track?(ctx.currentTime-startTime+position)%track.buffer.duration:position
- try{sessionStorage.setItem(phase,String(at))}catch{}
- return at
-}
-function stop(){
- if(!track)return
- position=save()
- track.stop();track.disconnect();track=null
-}
-function mix(){
- if(!ctx)return
- const id=++epoch
- for(const k of ['music','fx']){
-  const p=buses[k].gain,n=volume(k)
-  p.cancelScheduledValues(ctx.currentTime)
-  if(!n)p.setValueAtTime(0,ctx.currentTime)
-  else p.setTargetAtTime(n,ctx.currentTime,.035)
- }
- if(!volume('music')){stop();return}
- if(!track)get('music').then(b=>{
-  if(!b||id!==epoch||track||!volume('music'))return
-  track=ctx.createBufferSource()
-  track.buffer=b;track.loop=true;track.connect(buses.music)
-  position%=b.duration;startTime=ctx.currentTime
-  track.start(0,position)
- })
-}
-function unlock(event){
- if(event?.isTrusted===false||document.hidden||away)return
- if(!ctx){
-  try{
-   ctx=new Engine()
-   for(const k of ['music','fx']){
-    const gain=buses[k]=ctx.createGain()
-    gain.gain.value=0;gain.connect(ctx.destination)
-   }
-  }catch{unavailable=true;ctx=null;return}
- }
- if(ctx.state!=='running')ctx.resume().catch(()=>{})
- started=true
- if(volume('fx')&&!cache.fx)get('fx')
- if(!cache.music||!track&&volume('music'))mix()
-}
-function play(name){
- if(!ctx||!volume('fx')||!sounds[name])return
- const now=ctx.currentTime
- if(name==='tap'&&now-last<.105||name!=='preview'&&now<focusUntil)return
- if(name==='win')focusUntil=now+.48
- last=now
- get('fx').then(b=>{
-  if(!b||!volume('fx')||ctx.currentTime-now>.65||name==='tap'&&ctx.currentTime<focusUntil)return
-  const [slot,len,rate,level]=sounds[name]
-  const s=ctx.createBufferSource(),v=ctx.createGain(),t=ctx.currentTime
-  s.buffer=b;s.playbackRate.value=rate
-  v.gain.setValueAtTime(level,t)
-  v.gain.setValueAtTime(level,t+len/rate*.7)
-  v.gain.linearRampToValueAtTime(0,t+len/rate)
-  s.connect(v);v.connect(buses.fx)
-  s.onended=()=>{s.disconnect();v.disconnect()}
-  s.start(t,slot*1.2,len)
- })
-}
-function set(k,v){
- if(k==='muted')prefs.muted=!!v
- else if((k==='fx'||k==='music')&&Number.isFinite(+v))prefs[k]=Math.max(0,Math.min(100,Math.round(+v)))
- else return
- try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}
- mix()
-}
-for(const e of ['pointerdown','touchend','keydown','click'])g.addEventListener(e,unlock,{capture:true,passive:true})
-document.addEventListener('click',e=>{
- const b=e.target.closest?.('button,a')
- if(!b||b.disabled||b.closest('.sound11')||e.isTrusted===false)return
- play(b.dataset.tab==='passport'||b.textContent.includes('여권')?'page':'tap')
-},true)
-function visibility(){
- mix()
- if(!ctx)return
- if(away||document.hidden)ctx.suspend().catch(()=>{})
- else if(started)ctx.resume().catch(()=>{})
-}
-document.addEventListener('visibilitychange',visibility)
-g.addEventListener('pagehide',()=>{away=true;visibility()})
-g.addEventListener('pageshow',()=>{away=false;visibility()})
-g.addEventListener('storage',e=>{if(e.key===key||e.key===null){prefs=read();mix()}})
-g.TourSound={play,set,volume,studio(on){studio=!!on;mix()},get settings(){return {...prefs}},get unavailable(){return unavailable}}
-})(window)
-
 </script><script data-module="campus.js">
 ;(function(g){
 'use strict'
@@ -5085,7 +5094,7 @@ function soundSettings(){
   mute.textContent=muted?'음소거 해제':'전체 음소거'
   mute.setAttribute('aria-pressed',String(muted))
   preview.disabled=muted||!fx
-  hint.textContent=muted?'모든 소리를 껐어요. 음소거를 해제하면 설정한 음량으로 재생돼요.':sound.unavailable?'소리를 불러오지 못했어요. 연결을 확인한 뒤 다시 눌러 보세요.':'배경음 〈쉬는 시간의 종소리〉 · 소리 설정은 이 브라우저에 저장돼요.'
+  hint.textContent=muted?'모든 소리를 껐어요. 음소거를 해제하면 설정한 음량으로 재생돼요.':sound.unavailable?'소리를 불러오지 못했어요. 연결을 확인한 뒤 다시 눌러 보세요.':'배경음 〈쉬는 시간의 종소리〉 · 음량은 이 브라우저에 저장돼요. 자동 재생이 제한되면 첫 입력부터 음악이 시작돼요.'
  }
  refreshUI()
 }
