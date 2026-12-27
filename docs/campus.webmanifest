@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "구산고 캠퍼스 퀘스트",
+  "short_name": "구산고 탐방",
+  "description": "구산고등학교 3D 공간에서 친구와 함께 미션을 수행해 보세요.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#a6dcff",
+  "theme_color": "#a6dcff",
+  "icons": [
+    {"src": "campus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "campus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

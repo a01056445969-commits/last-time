@@ -1,0 +1,8 @@
+{
+  "name": "Private 3D room preview",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {"label": "Private 3D preview", "onAutoForward": "notify"}
+  }
+}

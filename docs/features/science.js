@@ -36,14 +36,16 @@ const waterButton=ui.add('KeyQ','Q 수도',()=>{
  const target=ui.nearest(waters,a=>a.from,1.65);
  if(!target)return c.tell(waters.length?'싱크대 가까이 가세요':'원본 수도 연결 정보를 찾지 못했어요');
  const turnOn=!target.on;
- for(const a of waters){a.on=a===target&&turnOn;a.group.visible=a.on}
+ for(const [i,a] of waters.entries()){a.on=a===target&&turnOn;a.group.visible=a.on;window.GusanSocial?.publish("water"+i,a.on)}
  c.tell(turnOn?'가까운 싱크대 물 켜짐':'물 꺼짐');
 });
 const cordButton=ui.add('KeyC','C 전체 코드 내리기',()=>{
  if(!cords.length)return c.tell('원본 천장 코드 연결 정보를 찾지 못했어요');
- down=!down;cordButton.textContent=down?'C 전체 코드 올리기':'C 전체 코드 내리기';
+ down=!down;window.GusanSocial?.publish("cord",down);cordButton.textContent=down?'C 전체 코드 올리기':'C 전체 코드 내리기';
  c.tell(down?'천장 코드 '+cords.length+'개 내리기':'천장 코드 '+cords.length+'개 올리기');
 });
+window.GusanSocial?.bind("cord",v=>{down=v;cordButton.textContent=v?"C 전체 코드 올리기":"C 전체 코드 내리기"});
+waters.forEach((a,i)=>window.GusanSocial?.bind("water"+i,v=>{a.on=v;a.group.visible=v}));
 ui.help.textContent='F 가까운 의자 · Q 가까운 싱크대 · C 천장 코드 전체';
 return {update(dt,now){
  sit.textContent=c.state.seat?'F 일어나기':'F 앉기';

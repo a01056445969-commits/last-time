@@ -39,6 +39,7 @@ hero.scale.setScalar(.82)
 const person=Friends.fromURL(location.search)
 Friends.remember(person)
 const actor=TourActors.create(T,groups,H,person,makeSchoolMascot)
+const net=window.gusanMulti?.({T,scene,id,person,hero})
 const gesture=$('gesture')
 $('portrait').innerHTML=Friends.portrait(person)
 $('moveName').textContent=person.action
@@ -62,9 +63,10 @@ shadow.material.polygonOffset=true;shadow.material.polygonOffsetFactor=-1;shadow
 let x,y,z,v,face,yaw,pitch,mode,held,walls,zoom,step=0,jx=0,jy=0,run=false,msg='',until=0
 let roomFeature=null,seatFacing=0,orbitY;
 let seat=null,stored=false,spin=false,angle=0,rot=0
-const roomMenu='index.html?avatar='+person.id+'#rooms'
+const multiFlag=new URLSearchParams(location.search).get('multi')==='1'?'&multi=1':''
+const roomMenu='index.html?avatar='+person.id+multiFlag+'#rooms'
 $('toRooms').href=roomMenu
-$('other').href='play.html?room='+other+'&avatar='+person.id
+$('other').href='play.html?room='+other+'&avatar='+person.id+multiFlag
 $('other').textContent=rooms[other].name+' 이동 ↗'
 $('extra').hidden=!cls
 document.title=rooms[id].name+' · 먼작귀와 함께하는 구산고 탐방'
@@ -83,7 +85,8 @@ function phone(){
  if(held||seat||hypot(x-4.05,y-7.01)>1.23)return tell('빈손으로 교탁의 검은 가방에 가까이 가세요')
  stored=!stored;tell(stored?'휴대폰을 제출했어요':'휴대폰을 돌려받았어요')
 }
-function fan(){spin=!spin;tell(spin?'선풍기 켜짐':'선풍기 꺼짐')}
+function fan(){spin=!spin;window.GusanSocial?.publish('fan',spin);tell(spin?'선풍기 켜짐':'선풍기 꺼짐')}
+if(cls)window.GusanSocial?.bind('fan',v=>{spin=v});
 $('sit').onclick=sit;$('phone').onclick=phone;$('fan').onclick=fan
 const fixtures=nodes.map(([name],i)=>({name,g:groups[i]})).filter(o=>['sliding door','rotor','fan'].includes(o.name))
 function updateClass(dt,q){
@@ -103,9 +106,9 @@ function updateClass(dt,q){
 function view(i){orbitY=undefined;mode=i;zoom=1;pitch=i===3?1.03:.19;if(i===4)yaw=0;groups[2].visible=i<3;groups[3].scale.z=i===4?.12:1;buttons.forEach((b,j)=>b.classList.toggle('on',j===i-1))}
 function sync(){walls=fixed.slice();for(let [i,p,w,d,h] of items){
  roomFeature?.alignItem?.(groups[i],i===held)
- if(i!==held){let {x:a,y:b,z:c}=groups[i].position;walls.push([a-w/2,a+w/2,b-d/2,b+d/2,c+h,i])}
+ if(i!==held&&!roomFeature?.inFlight?.(i)){let {x:a,y:b,z:c}=groups[i].position;walls.push([a-w/2,a+w/2,b-d/2,b+d/2,c+h,i])}
 }}
-function reset(){actor.reset();roomFeature?.reset?.();[x,y]=spawn;seat=null;stored=spin=false;angle=rot=0;v=face=yaw=held=0;z=roomFeature?.floor?.(x,y)??0;if(id==='cafeteria')face=yaw=-Math.PI/2;run=false;$('runbtn').className='';view(2);for(let [i,p] of items){scene.add(groups[i]);groups[i].position.set(...p);groups[i].rotation.z=0}sync();tell('방향키 또는 드래그로 둘러보세요')}
+function reset(){if(sharedHeld){window.GusanSocial?.itemSend(sharedHeld,itemPose(sharedHeld),true);sharedHeld=0}actor.reset();roomFeature?.reset?.();[x,y]=spawn;seat=null;stored=spin=false;angle=rot=0;v=face=yaw=held=0;z=roomFeature?.floor?.(x,y)??0;if(id==='cafeteria')face=yaw=-Math.PI/2;if(roomFeature?.spawnYaw!=null)face=yaw=roomFeature.spawnYaw;run=false;$('runbtn').className='';view(2);for(let [i,p] of items){scene.add(groups[i]);groups[i].position.set(...p);groups[i].rotation.z=0}sync();tell('방향키 또는 드래그로 둘러보세요')}
 function tell(s){msg=s;until=performance.now()+2200}
 buttons.forEach((b,i)=>b.onclick=()=>{i===4?reset():view(i+1);b.blur()})
 function hit(a,b,[l,r,u,t],rad=.162){return max(l-a,0,a-r)**2+max(u-b,0,b-t)**2<rad*rad}
@@ -114,17 +117,21 @@ function jump(){if(roomFeature?.busy?.())return;if(!seat&&!v&&z<(roomFeature?.ju
 function clear(a,b,i){for(let j=1;j<=16;j++)if(walls.some(w=>w[5]!==i&&w[4]>z+1&&hit(x+(a-x)*j/16,y+(b-y)*j/16,w,.02)))return false;return true}
 function near(){if(roomFeature?.candidate)return roomFeature.candidate();let n=0,m=1.18;for(let [i] of items){let p=groups[i].position,d=hypot(p.x-x,p.y-y)+(cls&&label(i)==="의자"?.16:0);if(d<m&&Math.abs(p.z-z)<1&&clear(p.x,p.y,i)){n=i;m=d}}return n}
 function label(i){if(custom)return ({Tray:'식판',Chopsticks:'젓가락',Spoon:'숟가락',Phone:'휴대폰',Chair:'의자',Seat:'의자',Stool:'의자',Book:'책',Pen:'펜'})[nodes[i][0]]||nodes[i][0];if(cls)return ({Chair:'의자',Pen:'펜',Book:'책',Bag:'가방',Tissue:'휴지'})[nodes[i][0]];return i===5?'구급가방':i===6?'책':'의자'}
-function useItem(){
+let claiming=false,sharedHeld=0,lastItemSend=0,remoteItems={};
+function itemPose(i){const g=groups[i];return {x:g.position.x,y:g.position.y,z:g.position.z,r:g.rotation.z}}
+window.GusanSocial?.itemSetup({clear(){remoteItems={};sharedHeld=0},receive(states,owner){remoteItems=states;for(const [k,a] of Object.entries(states)){const i=Number(k.slice(1));if(!items.some(v=>v[0]===i)||i===held||a.u===owner)continue;if(![a.x,a.y,a.z,a.r].every(Number.isFinite))continue;groups[i].position.set(a.x,a.y,a.z);groups[i].rotation.z=a.r;}sync()}});
+async function useItem(){
+ if(claiming)return;
  if(v||seat||roomFeature?.busy?.())return
  if(held&&roomFeature?.drop)return roomFeature.drop()
- if(!held){held=near();if(!held&&roomFeature?.use)return roomFeature.use();if(!held)return tell('옮길 물건에 가까이 가세요');sync();until=0;return}
+ if(!held){const i=near();if(!i&&roomFeature?.use)return roomFeature.use();if(!i)return tell('옮길 물건에 가까이 가세요');if(window.GusanSocial?.itemActive()){claiming=true;const ok=await window.GusanSocial.claim(i,itemPose(i));claiming=false;if(!ok)return tell('다른 사람이 사용 중이거나 연결 오류가 있어요');sharedHeld=i;}held=i;sync();until=0;return}
  let [i,p,w,d]=items.find(k=>k[0]===held),ang=mode===1?yaw:face
  for(let dist of [.6,.46,.78,.93]){
  let a=x+sin(ang)*dist,b=y+cos(ang)*dist
  if(cls&&Math.abs(a-8.1)<w/2+.11||a<w/2||a>W-w/2||b<d/2||b>D-d/2||hit(x,y,[a-w/2,a+w/2,b-d/2,b+d/2])||!clear(a,b,-1))continue
  let hits=walls.filter(([l,r,u,t])=>a+w/2>l&&a-w/2<r&&b+d/2>u&&b-d/2<t)
  let h=0;if(hits.length){let [l,r,u,t,k]=hits[0];if(hits[0][5]||hits.length>1||label(i)==='의자'||k>.88||a-w/2<l||a+w/2>r||b-d/2<u||b+d/2>t)continue;h=k}
- groups[i].position.set(a,b,h);groups[i].rotation.z=0;held=0;sync();return tell('내려놓았어요')
+ groups[i].position.set(a,b,h);groups[i].rotation.z=0;if(sharedHeld===i){window.GusanSocial?.itemSend(i,itemPose(i),true);sharedHeld=0}held=0;sync();return tell('내려놓았어요')
  }tell('앞이 좁아요. 빈 곳을 향해 이동하세요')
 }
 onkeydown=e=>{if(e.target.matches?.('textarea,input')){if(e.code==='Escape'){roomFeature?.key?.(e.code);e.target.blur()}return}if(!document.getElementById('book-panel')?.hidden){keys.clear();if(e.code==='Escape')roomFeature?.key?.(e.code);return}if(id==="cafeteria"&&e.code==="Tab")e.preventDefault();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.target.tagName==='BUTTON')e.target.blur();if(e.code==='Escape'){if(roomFeature?.key?.(e.code))return;location.href=roomMenu;}if(cls)({KeyF:sit,KeyP:phone,KeyG:fan})[e.code]?.();else if(roomFeature?.key?.(e.code)){keys.delete(e.code);return;}if(e.code==='Space')jump();if(e.code==='KeyE')useItem();if(e.code==='KeyR')reset();if(e.code==='KeyZ'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)perform();if(/^Digit[1-4]$/.test(e.code))view(+e.code[5])}
@@ -160,7 +167,7 @@ try{roomFeature=window.RoomFeatures?.attach(featureContext)||null}catch(e){conso
 const minY=roomFeature?.minY??0,viewDepth=D-minY,centerY=(minY+D)/2
 function walkable(a,b){
  const h=ground(a,b)
- if(h>z+.00001 && !(v<=0 && h-z<.17 && roomFeature?.step?.(a,b,h)))return false
+ if(h>z+.00001 && !(v<=0 && h-z<(roomFeature?.stepLimit??.17) && roomFeature?.step?.(a,b,h)))return false
  return !roomFeature?.ceiling || max(z,h)+1.41<roomFeature.ceiling(a,b)
 }
 reset()
@@ -170,7 +177,7 @@ onpagehide=()=>{
  try{sessionStorage.setItem(slot,JSON.stringify({x,y,z,v,face,yaw,pitch,mode,held,seat,seatFacing,stored,spin,angle,rot,zoom,orbitY,points:items.map(([i])=>groups[i].position.toArray())}))}catch{}
 }
 try{
- const old=["cafeteria","vending_room"].includes(id)?null:JSON.parse(sessionStorage.getItem(slot))
+ const old=(roomFeature?.discardSavedState||["cafeteria","vending_room"].includes(id))?null:JSON.parse(sessionStorage.getItem(slot))
  if(old&&old.points.length===items.length){
  view(old.mode)
  ;({x,y,z,v,face,yaw,pitch,held,seat,seatFacing,stored,spin,angle,rot,zoom,orbitY}=old)
@@ -227,6 +234,8 @@ function frame(now){
  shadow.position.set(x,y,ground(x,y)+.009)
  if(roomFeature?.tilt)shadow.rotation.x=shadow.position.z<roomFeature.floor(x,y)+.012?roomFeature.tilt(y):0
  if(held){let g=groups[held];g.position.set(x+.34*sin(face),y+.34*cos(face),z+(label(held)==='의자'?.24:.69));g.rotation.z=-face;if(small()){g.position.x+=.19*cos(face);g.position.y-=.19*sin(face);g.position.z=z+.805}}
+ if(sharedHeld&&sharedHeld===held&&now-lastItemSend>400){lastItemSend=now;window.GusanSocial?.itemSend(held,itemPose(held))}
+ if(sharedHeld&&sharedHeld!==held){window.GusanSocial?.itemSend(sharedHeld,itemPose(sharedHeld),true);sharedHeld=0}
  roomFeature?.after?.(dt)
  let ratio=cam.aspect
  if(mode===4){let h=max(viewDepth/2+.48,(W/2+.48)/ratio)*zoom;Object.assign(plan,{left:-h*ratio,right:h*ratio,top:h,bottom:-h});plan.position.set(W/2,centerY,16);plan.updateProjectionMatrix()}
@@ -253,7 +262,9 @@ function frame(now){
  hdHead.rotation.x=seat?-.04:.013*Math.sin(now*.0022)
  const playing=actor.update(now,seat,held,yaw,mode)
  gesture.classList.toggle('playing',playing)
- ren.render(scene,mode===4?plan:cam);requestAnimationFrame(frame)
+ net?.(now,dt,seat,playing)
+ roomFeature?.cameraUpdate?.(mode===4?plan:cam)
+ window.GusanSocial?.frame(mode===4?plan:cam);ren.render(scene,mode===4?plan:cam);requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
 
@@ -368,3 +379,4 @@ function gusanHD(T,groups,H){
  }
  return head
 }
+
