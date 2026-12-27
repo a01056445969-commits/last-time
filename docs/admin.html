@@ -120,7 +120,8 @@ hr{border:none;border-top:1px solid var(--line);margin:24px 0 18px}
 <label for="scope8">게시 범위</label><select id="scope8"></select>
 <label for="from8">시작</label><input type="datetime-local" id="from8">
 <label for="to8">종료</label><input type="datetime-local" id="to8">
-<label for="message8">학생에게 보일 내용 · 140자까지</label><textarea id="message8" maxlength="140" rows="3"></textarea>
+<label for="theme10">행사 테마</label><select id="theme10"><option value="">자동 · 행사 이름에서 찾기</option><option value="축제">축제</option><option value="체육">체육</option><option value="입학">입학</option><option value="졸업">졸업</option><option value="감사">감사</option><option value="성탄">성탄</option><option value="새해">새해</option><option value="연말">연말</option><option value="기념">기념</option><option value="봄">봄</option><option value="여름">여름</option><option value="가을">가을</option><option value="겨울">겨울</option><option value="기본">기본</option></select><p>예약 시간에 선택한 공간의 장식과 색이 바뀝니다. 모든 공간을 고르면 첫 화면까지 바뀝니다. 기본을 고르면 예약 중 장식을 끕니다.</p>
+<label for="message8">학생에게 보일 내용 · 테마 선택 시 134자까지</label><textarea id="message8" maxlength="140" rows="3"></textarea>
 <div class="action"><button id="restore8" class="secondary">다시 불러오기</button><button id="delete8" class="warn">내리기</button><button id="schedule8">저장</button></div>
 <p id="planned8"></p></section></div>
 <div><section class="panel"><h2>이번 주 추천 공간</h2>
@@ -177,11 +178,14 @@ $('position8').value='p0'
 function recall8(){
  const v=settings.schedule8?.[slotName()]
  $('from8').value=korean(v?.start||clock());$('to8').value=korean(v?.end||clock()+86400000)
- $('scope8').value=v?.room||'all';$('message8').value=v?.text||''
+ $('scope8').value=v?.room||'all';const a=(v?.text||'').match(/^\[(축제|체육|입학|졸업|감사|성탄|새해|연말|기념|봄|여름|가을|겨울|기본)\]\s*/)
+ $('theme10').value=a?.[1]||''
+ $('message8').value=(v?.text||'').slice(a?.[0].length||0)
+ $('message8').maxLength=a?134:140
  draft=false
 }
 function render8(){
- for(const k of ['position8','scope8','from8','to8','message8','schedule8','delete8','feature8','recommend8','restore8'])$(k).disabled=!editing()
+ for(const k of ['position8','scope8','from8','to8','theme10','message8','schedule8','delete8','feature8','recommend8','restore8'])$(k).disabled=!editing()
  $('delete8').disabled=!editing()||!settings.schedule8?.[slotName()]
  $('active8').textContent=names[settings.featured8]||'추천 없음'
  $('planned8').textContent=slots.map((k,i)=>{
@@ -231,9 +235,11 @@ $('position8').onchange=()=>{
  if(draft&&!confirm('작성 중인 예약 안내를 닫을까요?')){$('position8').value=lastPosition;return}
  lastPosition=slotName();recall8();render8()
 }
-for(const k of ['from8','to8','message8','scope8'])$(k).oninput=()=>{draft=true}
+for(const k of ['from8','to8','theme10','message8','scope8'])$(k).oninput=()=>{draft=true;$('message8').maxLength=$('theme10').value?134:140}
 $('schedule8').onclick=()=>{
- const start=asTime($('from8').value),end=asTime($('to8').value),text=$('message8').value.trim(),room=$('scope8').value
+ const start=asTime($('from8').value),end=asTime($('to8').value),body=$('message8').value.trim(),theme=$('theme10').value,room=$('scope8').value
+ const text=(theme?'['+theme+'] ':'')+body
+ if(!body||theme&&body.length>134)return say('행사 내용을 확인해 주세요. 테마를 고르면 134자까지 입력할 수 있어요.')
  if(!text||text.length>140||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>4102444800000||end<=start||end<=clock())return say('안내와 시작·종료 시각을 확인해 주세요. 종료는 현재와 시작 시각보다 뒤여야 해요.',true)
  if(settings.schedule8?.[slotName()]&&!confirm('기존 안내를 바꿀까요?'))return
  return save({['settings/schedule8/'+slotName()]:{start,end,text,room}},'예약 안내를 저장했어요.',recall8)
