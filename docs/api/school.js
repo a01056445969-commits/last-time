@@ -13,12 +13,45 @@ function reason(e){
 }
 async function load(url,json){
  const signal=AbortSignal.timeout(6600),origin=new URL(url).origin
- for(let i=0;i<4;i++){
-  const r=await fetch(url,{signal,redirect:'manual',headers:{accept:json?'application/json, */*':'text/html, */*','accept-language':'ko-KR,ko;q=0.9'}})
+ // A private, short-lived cookie jar per public board request. No browser cookies.
+ const jar=new Map(),visited=new Set()
+ let lastCookie=false
+ for(let i=0;i<6;i++){
+  const target=new URL(url)
+  const headers={accept:json?'application/json, */*':'text/html, */*','accept-language':'ko-KR,ko;q=0.9'}
+  if(!json){
+   const pairs=[]
+   for(const [key,c] of jar){
+    if(c.until<=Date.now()){jar.delete(key);continue}
+    if(target.pathname===c.path||target.pathname.startsWith(c.path.endsWith('/')?c.path:c.path+'/'))pairs.push(c.pair)
+   }
+   if(pairs.length)headers.cookie=pairs.join('; ')
+  }
+  const state=target.href+'\n'+(headers.cookie||'')
+  if(visited.has(state))issue(lastCookie?'REPEATED_WITH_SESSION':'REPEATED_WITHOUT_SESSION')
+  visited.add(state)
+  const r=await fetch(target.href,{signal,redirect:'manual',headers})
   if([301,302,303,307,308].includes(r.status)){
    const to=r.headers.get('location')
-   if(!to||new URL(to,url).origin!==origin)issue('REDIRECT_BLOCKED')
-   url=new URL(to,url).href
+   await r.body?.cancel?.()
+   if(!to)issue('REDIRECT_NO_LOCATION')
+   const next=new URL(to,url)
+   if(next.origin!==origin||next.username||next.password)issue('REDIRECT_BLOCKED')
+   if(!json){
+    const lines=r.headers.getSetCookie?.()||[r.headers.get('set-cookie')||'']
+    for(const line of lines){
+     const pair=line.split(';')[0].trim()
+     if(!/^[A-Za-z0-9_.-]+=[\x21-\x7e]*$/.test(pair)||pair.length>4096)continue
+     const domain=line.match(/;\s*domain=\.?([^;]+)/i)?.[1]?.trim().toLowerCase()
+     if(domain&&domain!==target.hostname&&!target.hostname.endsWith('.'+domain))continue
+     const path=line.match(/;\s*path=(\/[^;]*)/i)?.[1]||target.pathname.slice(0,target.pathname.lastIndexOf('/'))||'/'
+     const age=line.match(/;\s*max-age=(-?\d+)/i)?.[1]
+     const until=age!==undefined?Date.now()+Number(age)*1000:Date.parse(line.match(/;\s*expires=([^;]+)/i)?.[1]||'')
+     jar.set(path+'\n'+pair.split('=')[0],{pair,path,until:Number.isFinite(until)?until:Infinity})
+    }
+   }
+   next.hash=''
+   url=next.href;lastCookie=jar.size>0
    continue
   }
   if(!r.ok)issue('HTTP_'+r.status)
@@ -69,7 +102,7 @@ async function neis(type,now){
 }
 module.exports=async function school(req,res){
  if(req.method!=='GET')return res.status(405).end()
- const now=Date.now(),result={checked:now,date:day(now),version:'8.1',keyConfigured:!!process.env.NEIS_API_KEY?.trim(),diagnostics:{}}
+ const now=Date.now(),result={checked:now,date:day(now),version:'8.2',keyConfigured:!!process.env.NEIS_API_KEY?.trim(),diagnostics:{}}
  const sources={meals:neis('mealServiceDietInfo',now),calendar:neis('SchoolSchedule',now)}
  for(const [k,id] of Object.entries(boards))sources[k]=load('https://gusan-h.gne.go.kr/gusan-h/na/ntt/selectNttList.do?bbsId='+id,false).then(posts)
  await Promise.all(Object.entries(sources).map(async([k,p])=>{try{
