@@ -3,16 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#afe3fc">
+<meta name="theme-color" content="#f4f5e9">
 <meta name="robots" content="noindex,nofollow">
-<title>먼작귀와 함께하는 구산고 탐방</title>
-<link rel="stylesheet" href="home.css">
+<title>구산고 캠퍼스 퀘스트</title>
 <style>
-#paths{position:absolute;top:81%;left:50%;transform:translateX(-50%);display:flex;gap:clamp(8px,2vw,24px);justify-content:center;width:98%}
-#paths .go{position:relative;top:auto;left:auto;translate:none;min-width:0;padding:.48em .88em;font-size:clamp(13px,min(4.3vw,3.6svh),32px);border-width:.12em}
-#paths .go:before,#paths .go:after{display:none}
-#paths #start{background:#fff7dc;box-shadow:inset 0 -4px #f4dcaa,0 5px var(--line),0 9px var(--shadow)}
-</style><style>
+:root{font:16px/1.35 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;--ink:#492e2c;--line:#664039;--pink:#ff9785;--shadow:#714a2921;color:var(--ink);background:#fff9ec}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{min-height:100vh;min-height:100dvh;background:linear-gradient(#ffd9a627 1px,transparent 1px),linear-gradient(90deg,#ffd9a627 1px,transparent 1px),#fffaef;background-size:28px 28px;word-break:keep-all}
+button,a{color:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{border:0;font:inherit;letter-spacing:inherit;background:none;padding:0;font-weight:800}
+:focus-visible{outline:4px solid #1673ba;outline-offset:5px}
+h2:focus{outline:none}
+[hidden],.friend .sour,.f-kuri.play .face{display:none!important}
+.readable{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.friend{display:block;overflow:visible;width:100%;height:auto}
+#home{height:100vh;height:100svh;min-height:440px;position:relative;isolation:isolate;overflow:hidden;background:#d6f4ef}
+.scenery{position:absolute;z-index:-1;left:50%;top:0;transform:translateX(-50%);height:100%;width:max(100%,140svh);background:url(campus.svg) center/100% 100% no-repeat}
+h1{position:absolute;top:5.8%;width:min(73vw,93svh);left:50%;transform:translateX(-50%);text-align:center;line-height:1.2;white-space:nowrap}
+h1>span:first-child{position:relative;display:inline-flex;gap:.8em;align-items:center;font-weight:950;letter-spacing:-.045em;font-size:clamp(18px,min(3.35vw,4.25svh),45px);color:#51332d;-webkit-text-stroke:.026em currentColor;padding:.24em .95em .29em;background:#fffcf0;box-shadow:0 .11em #698c9c45;border:.092em solid #704336;border-radius:3em;transform:rotate(-2deg)}
+h1>span:first-child:before,h1>span:first-child:after{content:"";display:block;width:.39em;height:.39em;background:#ff9388;border-radius:50%}
+h1 img{display:block;margin:.08em auto 0;width:100%;height:auto;filter:drop-shadow(0 3px 0 #759aab38)}
+#lineup{position:absolute;bottom:26.7%;left:50%;transform:translateX(-50%);display:flex;align-items:end;justify-content:center;width:min(95%,148svh)}
+.companion{flex:0 0 14%;position:relative;margin:0 -.95%;transform-origin:bottom center;animation:bob 3.2s ease-in-out infinite;animation-delay:var(--wait)}
+.companion:before,#stage:before{content:"";position:absolute;left:20%;bottom:1%;height:9%;width:60%;border-radius:50%;background:#79462736;z-index:-1}
+.companion:nth-child(3),.companion:nth-child(6){flex-basis:14.9%;z-index:2;bottom:-1.6svh}
+.companion:nth-child(4),.companion:nth-child(5){flex-basis:16.3%;z-index:3;bottom:-3svh}
+.companion:nth-child(1),.companion:nth-child(8){bottom:2svh}
+.companion:nth-child(odd) .friend{transform:rotate(-3deg)}
+.companion:nth-child(even) .friend{transform:rotate(3deg)}
+@keyframes bob{0%,80%,100%{transform:scale(1)}86%{transform:scale(1.018,.972)}92%{transform:translateY(-4%) scale(.989,1.022)}}
+.go{display:flex;align-items:center;justify-content:center;gap:.56em;padding:.38em 1.28em .44em;border:3.5px solid var(--line);border-radius:99px;background:#ff9f88;color:#48271f;box-shadow:inset 0 5px #ffc8af,inset 0 -5px #f77e70,0 5px 0 var(--line),0 10px 0 var(--shadow);font-size:24px;font-weight:950;line-height:1.35;-webkit-text-stroke:.015em currentColor;transition:transform .16s,filter .16s;white-space:nowrap}
+.go:hover{filter:brightness(1.05);transform:translateY(-3px)}
+.go:active{transform:translateY(4px);box-shadow:inset 0 3px #ffc8af,0 1px var(--line)}
+#start{position:absolute;top:80.6%;left:50%;translate:-50% 0;font-size:clamp(25px,4.6svh,52px);min-width:6.85em;padding:.28em 1.35em .34em;border-width:.1em}
+#start svg{height:.78em;width:.78em;fill:#fff7cf;stroke:currentColor;stroke-width:2.6}
+.go:before,.go:after{content:"";position:absolute;left:-1.1em;top:28%;width:.5em;height:.13em;background:var(--line);box-shadow:-.17em .41em 0 var(--line);border-radius:9px;transform:rotate(17deg)}
+.go:after{left:auto;right:-1.1em;transform:scaleX(-1) rotate(17deg)}
+.page{width:min(1160px,92%);margin:0 auto;padding:clamp(16px,4svh,48px) 0 42px}
+header,.intro,footer,.steps,.back,#selected,#identity,#replay{display:flex;align-items:center}
+header,.intro,footer{justify-content:space-between}
+.back,#replay{border-radius:99px;gap:8px;min-height:43px;padding:8px 18px;border:2px solid #785345;background:#fffef9;box-shadow:0 3px #69413924;white-space:nowrap}
+.back span,#replay span:first-child{font-size:1.27em;line-height:1}
+.back:hover,#replay:hover,#selected:hover{background:#ffecc3}
+.steps{font-weight:800;font-size:15px;gap:9px;color:#815e4e}
+.steps :is(b,span){display:grid;place-items:center;border-radius:50%;width:1.85em;height:1.85em;border:2px solid #795447;color:#795447;background:#fffefa;font-size:.96em}
+.steps b{background:#ffac97;color:var(--ink)}
+.steps i{display:block;width:36px;border-top:2px dashed #b8977b;margin:0 5px}
+h2{font-size:clamp(32px,min(4.4vw,6.7svh),60px);font-weight:930;letter-spacing:-.067em;line-height:1.23}
+#pickHeading{text-align:center;margin:clamp(18px,4.5svh,64px) auto clamp(23px,4.6svh,52px)}
+.selector{display:grid;grid-template-columns:32% 1fr;gap:clamp(18px,3vw,46px);margin:auto;max-width:min(100%,135svh)}
+#display{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:11px;border-radius:36px;border:3px solid var(--line);padding:16px 0 23px;background:radial-gradient(#fff8 1.8px,transparent 2px) 4px 5px/18px 18px,var(--tint);box-shadow:inset 0 0 0 6px #fff9,0 6px #60423124;transition:background-color .23s}
+#stage{width:100%;position:relative;isolation:isolate;flex:1;min-height:158px}
+#stage:before{width:43%;left:28.5%;bottom:7%;height:8%;background:#663d392c}
+#stage:after{content:"✦";position:absolute;top:14%;left:9%;font-size:2.3rem;color:#fffdf0;pointer-events:none;text-shadow:1px 2px #be894a77}
+#stage canvas,#standIn{position:absolute;left:0;top:0;width:100%;height:100%}
+#standIn .friend{height:96%}
+#identity{gap:8px}#name{font-size:clamp(25px,2.4vw,34px);font-weight:950}
+#origin{font-weight:700;color:#715047;font-size:12px}
+#origin:empty{display:none}
+#replay{font-size:15px;justify-content:center}
+#picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.3vw,20px)}
+.pick{position:relative;display:flex;flex-direction:column;justify-content:space-evenly;min-width:0;align-items:center;border-radius:25px;min-height:0;border:2px solid #d5bfa5;background:#fffdf9;box-shadow:0 4px #6c4a3520;padding:3px 6px 11px;transition:transform .15s,background-color .15s;font-size:clamp(15px,1.55vw,21px)}
+.pick:before{content:"";position:absolute;top:17%;height:54%;width:74%;background:var(--tint);border-radius:50%}
+.pick:hover{transform:translateY(-4px)}
+.pick[aria-pressed="true"]{border-color:var(--line);box-shadow:inset 0 0 0 2px var(--line),0 4px var(--line);background:var(--tint)}
+.pick[aria-pressed="true"]:after{content:"✓";position:absolute;top:7px;right:7px;display:grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;background:var(--ink);color:#fff;line-height:1}
+.pick .friend{width:92%;position:relative;margin-bottom:5px;max-height:21svh}
+#choose{position:relative;margin:clamp(24px,5svh,56px) auto 0}
+#choose span{font-size:1.24em;line-height:1}
+.intro{margin:clamp(28px,6svh,66px) 0 28px}.intro p{font-size:18px;margin:9px 0 0;color:#745248}
+#selected{gap:.55em;white-space:nowrap;font-size:17px;background:var(--tint);padding:4px 20px 6px 11px;border:2px solid var(--line);border-radius:45px;box-shadow:0 3px var(--shadow)}
+#selected .friend{width:52px}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px 20px}
+.room{position:relative;display:flex;flex-direction:column;overflow:hidden;transition:.2s;border:2px solid #795442;border-radius:22px;background:white;box-shadow:0 5px 0 var(--shadow)}
+.room:hover,.room:focus-visible{transform:translateY(-4px);box-shadow:0 7px #f3b18d}
+.room img,.tile{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center}
+.tile{display:grid;place-items:center;color:#6f5646;font-size:21px;font-weight:800;background:linear-gradient(155deg,#d9f2f4,#ffefc7)}
+.room .floor{position:absolute;left:13px;top:13px;border-radius:20px;background:#fffbedf5;padding:6px 12px;font-size:13px;font-weight:900}
+.room h3{margin:16px 18px 5px;letter-spacing:-.05em;font-size:clamp(18px,1.7vw,23px);display:flex;justify-content:space-between;align-items:center;gap:7px}
+.room h3:after{content:"→";font-size:18px;display:grid;place-items:center;flex:0 0 1.65em;height:1.65em;background:#ffe5bb;border-radius:100%}
+.room:hover h3:after{background:var(--pink)}
+.room p{margin:0 18px 19px;font-size:14px;color:#695950;line-height:1.5}
+aside{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:35px;font-size:14px}
+kbd{font:bold 13px system-ui;padding:5px 8px;border-radius:7px;background:#fff;border:1px solid #d0bfab;margin-left:6px}
+footer{gap:20px;margin-top:30px;padding-top:20px;border-top:1px solid #dfd1c2;color:#79685e;font-size:13px}
+footer button{color:var(--ink);font-size:15px}
+@keyframes jump{25%,70%{transform:translateY(-12%) rotate(-4deg)}50%{transform:translateY(0) rotate(5deg)}}
+#standIn.play .friend{animation:jump 1.25s ease}
+#standIn.play .f-kuri .sour{display:block!important}
+#standIn.play .f-kuri .face{display:none}
+@media(max-width:980px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.selector{grid-template-columns:31% 1fr;gap:17px}#display{gap:8px;padding:10px 0 16px}#replay{font-size:14px;padding:6px 14px}.pick{border-radius:20px}}
+@media(max-aspect-ratio:1/1){
+ #lineup{width:min(93vw,83svh);flex-wrap:wrap;bottom:23%;row-gap:0}
+ .companion:nth-child(n){flex-basis:26.4%;bottom:auto;margin:-1% -1.1%;z-index:1}
+ .companion:nth-child(n+5){z-index:2;top:auto;margin-top:-4%}
+ .companion:nth-child(4){order:2}.companion:nth-child(7){order:3}.companion:nth-child(8){order:4}
+ .companion:nth-child(6){order:1}.companion:nth-child(5){order:3}
+ h1{top:8%;width:min(93vw,80svh)}
+ h1>span:first-child{font-size:clamp(20px,5vw,3.7svh)}#start{top:82.2%}
+}
+@media(max-aspect-ratio:3/5){#lineup{width:97vw;bottom:26%}.companion:nth-child(n){margin-bottom:1.5%}h1{top:12.5%}#start{top:80%}}
+@media(max-width:740px){
+ .page{width:min(94%,590px);padding:16px 0 30px}.back{font-size:14px;padding:6px 11px;min-height:38px}.steps{font-size:12px;gap:5px}.steps i{width:13px;margin:0}
+ .steps :is(b,span){font-size:11px}
+ .selector{display:flex;flex-direction:column;gap:14px;max-width:min(100%,545px)}
+ #display{flex-direction:column;align-items:flex-start;justify-content:center;min-height:clamp(136px,22svh,202px);padding:8px 0 8px 51%;border-radius:25px}
+ #stage{position:absolute;left:1%;top:1%;height:98%;width:48%}#stage:after{font-size:24px}
+ #identity{display:block}#origin{display:block;text-align:left}#name{font-size:24px}#replay{min-height:36px;font-size:14px;padding:6px 12px}
+ #pickHeading{font-size:clamp(28px,4.3svh,37px);margin:2.8svh auto}
+ .pick{font-size:clamp(12px,3.6vw,18px);padding:1px 2px 8px;border-radius:15px}
+ .pick .friend{max-height:13svh}.pick[aria-pressed="true"]:after{font-size:12px;top:2px;right:2px}
+ #picks{gap:11px 7px}
+ #choose{font-size:20px;margin-top:3.6svh}
+ .intro{margin:24px 0 20px}.intro p{font-size:14px}#selected{padding:6px 10px 6px 4px;gap:3px;font-size:14px}#selected .friend{width:36px}
+ #tiles{gap:16px}.room h3{font-size:21px}.room p{font-size:14px}
+}
+@media(max-width:610px){#tiles{grid-template-columns:1fr}aside{display:none}}
+@media(max-width:360px){.steps i{width:6px}.steps{font-size:11px;gap:3px}.back{font-size:12px}.intro h2{font-size:28px}.intro p{font-size:12px}}
+@media(max-height:520px) and (orientation:landscape){
+ #home{min-height:320px}.go{border-width:2px}#start{font-size:22px}h1{top:3%}h1>span:first-child{font-size:16px}
+ #friends{padding:8px 0 16px;width:95%}#friends header{height:36px}#pickHeading{margin:-35px 0 13px;font-size:24px;pointer-events:none}.steps{font-size:12px}
+ .selector{display:grid;grid-template-columns:29% 1fr;max-width:min(96%,170svh);gap:10px}
+ #display{min-height:0;padding:0 0 7px;align-items:center;gap:1px;border-radius:18px}
+ #stage{position:relative;width:100%;height:auto;min-height:85px}
+ #identity{display:flex}#name{font-size:17px}#origin{font-size:10px}#replay{font-size:11px;min-height:30px;padding:4px 9px}
+ .pick{font-size:12px;padding:1px 4px 4px;border-radius:12px}.pick .friend{max-height:22svh;margin:0}
+ #picks{gap:8px}#choose{font-size:16px;margin-top:14px}.back{font-size:13px;min-height:32px;padding:5px 10px}
+}
+@media(max-height:520px) and (max-width:680px){#friends .steps{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+<style>
 #campus8,#travel8,#bar8,#start8{font:600 14px/1.55 system-ui,sans-serif;letter-spacing:-.02em;word-break:keep-all;color:#183e46}
 #campus8{position:fixed;inset:0;border:none;box-shadow:0 25px 90px #09243545;width:min(640px,95vw);max-width:96vw;max-height:88dvh;border-radius:24px;background:#f5f6ef;margin:auto;overflow:auto;padding:0 clamp(13px,4vw,25px) 22px;overscroll-behavior:contain}
 #campus8::backdrop{background:#0e2b3db0}
@@ -103,19 +226,196 @@ html[data-controls=touch] #tour-goal button{min-height:36px}
 }
 .say-bubble[role=button]{pointer-events:auto;cursor:pointer;touch-action:manipulation}.say-bubble[role=button]:focus-visible{outline:3px solid #f6b455}
 
+/* 캠퍼스 퀘스트 · 공통 보조 화면과 방 안 조작 */
+#campus8 .code9{font-size:clamp(21px,5vw,30px);font-weight:850;letter-spacing:.085em;text-align:center;background:#e4f4e9;padding:14px 6px;line-height:1.4;color:#054d42;text-transform:uppercase;font-variant-numeric:tabular-nums}
+#campus8 .sources9{gap:5px}
+#campus8 .sources9 button{font-size:13px;padding:7px 10px;min-height:38px}
+#campus8 .top8{border-bottom:1px solid #c5dacf}
+#campus8 .c8cert{border-radius:0;background:linear-gradient(135deg,#f3f8ee,#fffaf0);outline:1px solid #207262;outline-offset:-14px}
+#bar8 button.invite9,#room-tools #cafeteria9{background:#ffdd84;color:#223f3a;font-weight:800}
+#room-tools #cafeteria9{width:100%;max-width:100%;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#room-tools .tool-buttons{min-width:0}
+#bar8 button,#tour-goal button,nav button,#room-tools button{transition:background-color .14s}
+#tour-goal{background:#122f36f5;box-shadow:0 6px 18px #142f3b27}
+#tour-goal>button:first-child{background:#10695c;color:#f5fff7;letter-spacing:-.02em}
+#tour-goal .range:not(:empty){color:#ffdf86}
+#tour-door{background:#fffdf5}
+#tour-door h2{color:#164343;letter-spacing:-.045em}
+#tour-door button{font-weight:750;background:#096f61}
+#room-tools button,#extra button{background:#294954}
+#room-tools button.on,#extra button.on{background:#8bf1cd;color:#12313c}
+html[data-controls=touch] #bar8 button{min-height:33px;padding:5px 7px}
+@media(max-width:400px){
+ html[data-controls=touch] #bar8 button{padding-inline:5px}
+ html[data-controls=touch] #area{max-width:15vw}
+}
+@media(max-height:530px) and (min-width:540px) and (max-width:680px){
+ html[data-controls=touch] header #bar8 button{padding-inline:4px}
+ html[data-controls=touch] nav button{padding-inline:3px}
+}
+@media(max-width:480px){
+ #campus8{padding:13px}
+ #campus8 .top8 button{font-size:12px;padding:6px 9px}
+ #campus8 .sources9 button{font-size:12px;padding:6px 7px;min-height:35px}
+ #campus8 .top8{gap:4px}
+}
+#campus8 a.lunchJump9{background:#e5f3ed;border-radius:12px;padding:10px 13px;color:#09594a;display:inline-flex;font-weight:800;text-decoration:none}
+
+</style>
+<style>
+/* 학교생활과 탐방을 함께 펼치는 첫 화면 */
+:root{--ink:#173f40;--line:#21534e;--shadow:#11464314;--mint9:#087366;--paper9:#fffdf6;--deep9:#133f42}
+body{color:var(--ink);background-color:#f4f5e9;background-image:radial-gradient(ellipse at 82% 105%,#fff1c88c,transparent 44%),radial-gradient(#c0cfc888 1px,transparent 1.4px);background-size:auto,22px 22px}
+#home{background:none;width:min(1240px,94vw);height:auto;min-height:0;margin:auto;padding:0 0 max(22px,env(safe-area-inset-bottom));overflow:visible}
+.mast9,.base9,.brand9,#start8,.launch9 button,.head9,#schoolAll9{display:flex;align-items:center}
+.mast9,.base9,.head9{justify-content:space-between}
+.mast9{min-height:clamp(76px,11svh,114px);padding:max(10px,env(safe-area-inset-top)) 0 10px;gap:8px}
+.brand9{gap:9px;font-size:clamp(17px,1.72vw,23px);font-weight:900;letter-spacing:-.06em;white-space:nowrap}
+.brand9 svg{width:42px;height:46px;transform:rotate(-5deg)}
+#start8{position:static;transform:none;gap:8px}
+#start8 button{background:#fffffa;border:1px solid #c8d9cb;font-size:14px;color:var(--ink);box-shadow:0 2px #153f3b0c;border-radius:14px;min-height:42px;padding:8px 15px}
+#start8 button:first-child{color:#fff;background:var(--deep9);border-color:var(--deep9)}
+.desk9{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:clamp(16px,2.3vw,34px);align-items:stretch}
+.poster9,.planner9{border:1px solid #bdcec2;box-shadow:0 5px #dfe6d9,0 14px 34px #244d4610;background:var(--paper9);border-radius:32px;overflow:hidden;position:relative}
+.poster9{display:flex;flex-direction:column}
+.scene9{position:relative;isolation:isolate;aspect-ratio:1.53;flex:1 0 auto;width:100%;background:#b9e8fa;container-type:inline-size;overflow:hidden;border-bottom:1px solid #3a725328}
+.scene9 .scenery{inset:0;width:100%;height:100%;transform:none;background-size:cover;background-position:50% 56%}
+#title{top:6%;width:100%;color:#fffdf2;font-size:clamp(32px,4.9vw,72px);font-size:min(9.5cqw,76px);line-height:1.13;font-weight:1000;letter-spacing:-.07em;text-shadow:0 .06em #194348,0 .085em #194348,0 .14em .12em #23424028}
+#title em{display:table;margin:0 auto .65em;padding:.36em 1.12em;border-radius:4em;background:#fffef4e8;border:1px solid #37726950;font-weight:800;font-style:normal;font-size:max(11px,.245em);letter-spacing:-.035em;line-height:1.23;text-shadow:none;color:#185451}
+#title b,#title strong{display:block;font-weight:1000;paint-order:stroke fill;-webkit-text-stroke:.09em #194348}
+#title strong{color:#ffdf70;font-size:.95em}
+.scene9 #lineup{bottom:8%;width:97%;flex-wrap:nowrap;align-items:flex-end}
+.scene9 #lineup .companion{flex:0 0 14.1%;top:auto;bottom:0;order:0;margin:0 -1%;z-index:auto}
+.scene9 #lineup .companion:nth-child(4),.scene9 #lineup .companion:nth-child(5){flex-basis:16%;bottom:-1.9cqw;z-index:3}
+.scene9 #lineup .companion:first-child,.scene9 #lineup .companion:last-child{bottom:2.4cqw}
+.launch9{padding:clamp(15px,2vw,27px) clamp(14px,2.6vw,35px) 10px}
+.launch9 #paths{display:grid;grid-template-columns:1fr 1fr;gap:clamp(11px,1.6vw,20px)}
+.launch9 #paths button,.launch9 #join9{position:static;transform:none;translate:none;justify-content:center;font-weight:850;gap:9px;min-width:0}
+.launch9 #paths button{font-size:clamp(16px,1.65vw,23px);min-height:clamp(52px,6.8svh,74px);border:2px solid var(--deep9);border-radius:18px;letter-spacing:-.05em;background:#ffdb75;padding:10px;box-shadow:0 4px var(--deep9);color:var(--deep9)}
+.launch9 #paths #together{background:#087366;color:white}
+.launch9 button svg,.seal9 svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.launch9 button svg{width:1.2em;height:1.2em;flex:none}
+.launch9 #join9{margin:13px auto 0;padding:7px 14px;min-height:41px;color:#226158;font-size:15px}
+.launch9 #join9 span{font-size:1.25em}
+.planner9{display:grid;grid-template-rows:auto 1.25fr 1fr 1fr auto;min-width:0;gap:0;padding:clamp(22px,2.6vw,40px) clamp(18px,2.3vw,32px);background:linear-gradient(90deg,#f4e8c7 4px,#fffcf2 4px)}
+.head9{gap:6px;padding-bottom:16px;border-bottom:2px dashed #cfdace}
+.head9 h2{margin-top:4px;font-size:clamp(24px,2.55vw,36px)}
+#today9{color:#087366;font-weight:800;font-size:15px}
+.seal9{width:clamp(46px,5.2vw,68px);color:#188376;transform:rotate(12deg);flex:none}
+.seal9 svg{display:block;width:100%}
+.paper9{min-width:0;width:100%;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr) 10px;align-items:center;gap:clamp(9px,1.15vw,17px);padding:16px 0;border-bottom:1px solid #e4e6d6}
+.paper9 svg{width:clamp(40px,3.9vw,55px);height:auto;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.paper9:after{content:"";border:solid #669187;border-width:2px 2px 0 0;width:7px;height:7px;transform:rotate(45deg)}
+.paper9 b{display:block;font-size:clamp(16px,1.4vw,20px);font-weight:890}
+.paper9 .detail9{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:5px;font-size:clamp(13px,1.17vw,16px);font-weight:560;color:#4d6862;line-height:1.5;overflow-wrap:anywhere}
+#todayMeals9 .detail9{-webkit-line-clamp:3}
+#schoolAll9{background:#e2f1e9;justify-content:center;gap:9px;min-height:46px;border-radius:14px;color:#125c4d;margin-top:20px;font-size:15px}
+.base9{padding:22px 5px 0;gap:8px;color:#45685e;font-size:14px;font-weight:680}
+.base9 b{color:#126758}
+#rooms #travel8{background:#fffef7;border:1px solid #cedccf;border-radius:18px;box-shadow:0 4px #dce5d7;gap:9px;padding:14px 16px}
+#rooms .room{background:#fffef8;border:1px solid #ccdcd1;border-radius:23px;box-shadow:0 5px #dce5d7,0 8px 24px #244d460a}
+#rooms .room:is(:hover,:focus-visible){box-shadow:0 5px #80c6aa}
+#rooms .room h3{color:var(--deep9);font-size:23px}
+#rooms :is(.room p,.intro p,aside,footer){color:#52716b}
+#rooms .room .floor{background:#173c3dee;color:#fff;border:1px solid #ffffff59}
+#rooms .room .stamp8{font-size:13px}
+.mealTile9{margin:0 18px 14px;border-left:3px solid #e39e48;padding-inline-start:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#754723;font-weight:700;font-size:14px}
+#friends :is(.pick,#display),.page .back,#selected{border-color:#315951}
+#friends #choose,.steps b{background:#ffdb75;color:#143c3a;border-color:var(--line)}
+#friends #choose:disabled{opacity:.5}
+#inviteWarn9{background:#fff2d8;color:#8c370f;font-weight:740;text-align:center;padding:14px}
+@media(hover:hover){
+ #home button:hover{filter:brightness(1.045)}
+ #home .paper9:hover,#home #join9:hover{color:#078272;text-decoration:underline;text-underline-offset:4px}
+ #home #paths button:active{transform:translateY(3px);box-shadow:0 1px var(--deep9)}
+}
+@media(max-width:900px) and (min-width:761px){
+ .desk9{grid-template-columns:1.4fr 1fr}
+ .scene9 .scenery{background-size:100% 100%}
+ .scene9 #lineup{bottom:10%}
+}
+@media(max-width:760px){
+ #home{width:min(94vw,590px)}
+ .mast9{min-height:68px}.brand9{font-size:16px;gap:4px}.brand9 svg{width:31px;height:36px}
+ #start8{gap:4px}#start8 button{font-size:12px;padding:7px 9px;min-height:37px;border-radius:11px}
+ .desk9{grid-template-columns:minmax(0,1fr);gap:18px}
+ .scene9{aspect-ratio:1.33;flex:none}.scene9 .scenery{background-size:cover}
+ #title{top:8%;font-size:10cqw}
+ .scene9 #lineup{bottom:9%}
+ .poster9,.planner9{border-radius:23px}
+ .launch9{padding:14px 13px 6px}.launch9 #paths button{min-height:48px;border-radius:14px;font-size:16px;gap:5px}
+ .launch9 #join9{margin-top:9px;font-size:14px}
+ .planner9{padding:17px 19px;display:block}.head9{padding-bottom:10px}.head9 h2{display:inline;font-size:20px;margin:0}.head9>div:first-child{display:flex;gap:10px;align-items:baseline;flex-direction:row-reverse}#today9{font-size:13px}.seal9{width:36px}
+ .paper9{padding:13px 0;gap:11px}.paper9 .detail9{margin-top:2px;font-size:14px}
+ #schoolAll9{margin-top:14px}.base9{font-size:12px;flex-wrap:wrap;justify-content:center;text-align:center}
+ #rooms #travel8{gap:7px;padding:11px}#travel8 button,#travel8 a{font-size:13px;padding:7px 10px}
+}
+@media(max-width:370px){
+ #start8 button{padding:5px 7px;font-size:11px}.brand9{font-size:14px}
+ .launch9 #paths button{font-size:14px;padding:7px 3px}
+ .head9>div:first-child{flex-wrap:wrap;gap:2px 10px;justify-content:flex-end}.seal9{display:none}
+}
+@media(max-height:480px) and (min-width:620px){
+ .mast9{min-height:54px;padding-block:5px}.desk9{grid-template-columns:1.28fr 1fr;gap:13px}
+ #home{width:95vw}.scene9{aspect-ratio:1.78;flex:1 0 auto}.scene9 .scenery{background-size:100% 100%}
+ #title{top:3%;font-size:min(7.8cqw,50px)}.scene9 #lineup{bottom:6%;width:85%}
+ .planner9{padding:13px}.launch9{padding:9px 10px 4px}.launch9 #paths button{min-height:38px;font-size:15px;padding:6px}.launch9 #join9{margin:6px auto 0;min-height:32px;padding:4px}
+ .paper9{padding:8px 0;gap:7px}.paper9 b{font-size:14px}.paper9 .detail9,#todayMeals9 .detail9{font-size:12px;-webkit-line-clamp:1}
+ .paper9 svg{width:32px}.head9{padding-bottom:6px}.head9 h2{font-size:18px}.seal9{display:none}
+ #schoolAll9{min-height:34px;margin-top:8px}
+}
+
+
+#next9{font-style:normal}
+
 </style></head>
 <body>
 <main>
  <section id="home" aria-labelledby="title">
-  <div class="scenery" aria-hidden="true"></div>
-  <h1 id="title"><span>먼작귀와 함께하는</span> <img src="title.svg" alt=""><span class="readable">구산고 탐방</span></h1>
-  <div id="lineup" aria-hidden="true"></div>
-  <div id="paths"><button class="go" id="start">혼자 시작</button><button class="go" id="together">멀티플레이로 시작</button></div>
-  <div id="start8"></div><noscript>탐방을 시작하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+  <header class="mast9">
+   <div class="brand9"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 8Q24-1 44 8V26Q42 38 24 46Q6 38 4 26Z" fill="#116357"/><path d="M10 17l14-6 14 6-14 6zM14 22v7l10 5 10-5v-7l-10 5z" fill="#fff4cc"/><path d="M38 17v10" stroke="#ffc955" stroke-width="2.8" stroke-linecap="round"/></svg>구산고등학교</div>
+   <div id="start8"></div>
+  </header>
+  <div class="desk9">
+   <div class="poster9">
+    <div class="scene9">
+     <div class="scenery" aria-hidden="true"></div>
+     <h1 id="title"><em>신입생을 위한 3D 학교 탐방</em><b>구산고</b> <strong>캠퍼스 퀘스트</strong></h1>
+     <div id="lineup" aria-hidden="true"></div>
+    </div>
+    <div class="launch9">
+     <div id="paths">
+      <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2c0-7 16-7 16 0v2Z"/></svg>혼자 시작</button>
+      <button id="together"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2 20v-2c1-6 13-6 14 0v2zM16 5c5 0 5 7 0 7m2 3q4 1 4 5h-3"/></svg>친구와 시작</button>
+     </div>
+     <button id="join9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4Z M15 6v2m0 3v2m0 3v2"/></svg>초대 코드로 참여<span>→</span></button>
+    </div>
+   </div>
+   <section class="planner9" aria-labelledby="lifeTitle9">
+    <div class="head9"><div><time id="today9"></time><h2 id="lifeTitle9">오늘의 학교생활</h2></div><div class="seal9" aria-hidden="true"><svg viewBox="0 0 68 68"><circle cx="34" cy="34" r="30" stroke-dasharray="2 4"/><circle cx="34" cy="34" r="24"/><path d="M18 40h32M21 40V28l13-8 13 8v12M30 40v-8h8v8M26 45h16M34 20v-6h8l-2 3h-6"/><circle cx="34" cy="26" r="2"/></svg></div></div>
+    <button id="todayMeals9" class="paper9">
+     <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#ffead1"/><g fill="#fffaf1" stroke="#7c472e"><path d="M10 23Q9 15 15 15Q19 8 24 13Q33 12 33 23"/><path d="M8 23h28q-2 10-10 10v2h-8v-2Q10 32 8 23" fill="#ffac72"/><path d="M16 19l1-1m5 0 1 1m5-2v1M13 27h14" fill="none"/></g></svg>
+     <span><b>오늘의 <span id="lunch9">급식</span></b><span id="meal9" class="detail9">식단을 불러오고 있어요.</span></span>
+    </button>
+    <button id="todayEvents9" class="paper9">
+     <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#daeefa"/><g stroke="#255b72"><rect x="10" y="11" width="24" height="23" rx="4" fill="white"/><path d="M11 18h22M16 8v6M28 8v6M16 23h2m4 0h2m4 0h1M16 28h2m4 0h2"/></g></svg>
+     <span><b>다가오는 일정</b><span id="agenda9" class="detail9">학사일정을 불러오고 있어요.</span></span>
+    </button>
+    <button id="todayNews9" class="paper9">
+     <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#d6f1e6"/><g stroke="#1d6255"><path d="M14 25l4 10h5l-3-10" fill="#fffdf2"/><path d="M10 19h9l11-7v19l-11-6h-9z" fill="#72d3b5"/><path d="M19 20v4m15-4 2-1m-2 5 2 1" fill="none"/></g></svg>
+     <span><b id="postLabel9">학교 공지</b><span id="post9" class="detail9">새 소식을 확인하고 있어요.</span></span>
+    </button>
+    <button id="schoolAll9">학교생활 전체 보기 <span aria-hidden="true">↗</span></button>
+   </section>
+  </div>
+  <div class="base9"><span>공간 15곳 · 기본 미션 15개 · 심화 미션 5개</span><b id="rank9"></b></div>
+  <noscript>탐방을 시작하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
  </section>
+
  <section id="friends" class="page" hidden aria-labelledby="pickHeading">
-  <header><button class="back" id="homeLink"><span aria-hidden="true">←</span> 처음으로</button><div class="steps"><b>1</b> 캐릭터 선택 <i></i><span>2</span> 공간 선택</div></header>
+  <header><button class="back" id="homeLink"><span aria-hidden="true">←</span> 처음으로</button><div class="steps"><b>1</b> 캐릭터 선택 <i></i><span>2</span> <em id="next9">공간 선택</em></div></header>
   <h2 id="pickHeading" tabindex="-1">누구와 함께할까?</h2>
+  <p id="inviteWarn9" role="alert" hidden>초대 코드가 올바르지 않아요. 처음으로 돌아가 코드를 다시 입력해 주세요.</p>
   <div class="selector">
    <article id="display">
     <div id="stage"><div id="standIn"></div></div>
@@ -133,12 +433,367 @@ html[data-controls=touch] #tour-goal button{min-height:36px}
   <div id="travel8"></div><div id="tiles"></div>
   <p id="notice" role="status" hidden></p>
   <aside><kbd>WASD</kbd>이동 <kbd>방향키 / 드래그</kbd>시선 <kbd>1 – 4</kbd>시점 <kbd>Space</kbd>점프 <kbd>E</kbd>집기 · 놓기 <kbd>Z</kbd>캐릭터 동작 <kbd>Esc</kbd>공간 선택</aside>
-  <footer><button id="restart" class="back">처음으로</button><span>학교 내부 자료가 포함된 개발용 화면입니다.</span></footer>
+  <footer><button id="restart" class="back">처음으로</button><span>구산고 캠퍼스 퀘스트 · 실제 학교생활 안내는 학교 공지를 확인하세요.</span></footer>
  </section>
 </main>
 <script src="three.min.js"></script>
 <script src="features/auditorium_stage.js"></script>
-<script src="preview.js?v=arc1"></script>
+<script data-module="visuals.js">
+// 실내 카드와 플레이 화면이 같은 조명과 모서리 처리를 사용한다.
+;(function(g){
+'use strict'
+const palettes={
+ daylight:[0xffefd9,0xe9f5ff,0xead6be,0xbae2ff],
+ reading:[0xffe5bd,0xfffaf1,0xdac6bd,0xbce2ff],
+ studio:[0xf5faff,0xdcefff,0xe0cfbf,0xa6d5ff],
+ outside:[0xffebbe,0xbce6ff,0xc5d2b1,0xe6f3ff],
+ care:[0xfff6e2,0xedfffb,0xd9d1c7,0xc1eafa]
+}
+const themes={clinic:'care',science_lab:'care',art_room:'reading',music_room:'reading',auditorium:'reading',studyroom:'reading',computer_lab:'studio',broadcast_room:'studio',vending_room:'studio',sports_courts:'outside'}
+function texture(T,mask){
+ const n=64,bytes=new Uint8Array(n*n*4)
+ for(let i=0;i<n*n;i++){
+  const x=Math.abs(2*(i%n)/(n-1)-1),y=Math.abs(2*Math.floor(i/n)/(n-1)-1)
+  const value=mask?255:Math.round(255-15*(x**7+y**7)-6*(x*x+y*y))
+  const r=Math.min(1,(x**4+y**4)**.25)
+  const t=Math.max(0,Math.min(1,(1-r)*2.2))
+  bytes.set([value,value,value,mask?Math.round(255*t*t*(3-2*t)):255],i*4)
+ }
+ const map=new T.DataTexture(bytes,n,n,T.RGBAFormat)
+ map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return map
+}
+// 단위 상자를 공유한다. 외곽과 중심은 그대로 두고 빛이 반사되는 모서리만 둥글린다.
+function edgeBox(T){
+ const shape=new T.BoxGeometry(1,1,1,3,3,3),v=shape.attributes.position,n=shape.attributes.normal
+ const p=new T.Vector3(),q=new T.Vector3(),r=.014
+ for(let i=0;i<v.count;i++){
+  p.fromBufferAttribute(v,i)
+  for(const axis of ['x','y','z'])if(Math.abs(p[axis])<.49)p[axis]=Math.sign(p[axis])*(.5-r)
+  q.copy(p).clampScalar(r-.5,.5-r)
+  p.sub(q).normalize()
+  n.setXYZ(i,p.x,p.y,p.z)
+  q.addScaledVector(p,r)
+  v.setXYZ(i,q.x,q.y,q.z)
+ }
+ shape.userData.rounded=true
+ return shape
+}
+function setup(T,scene,id,meta,data){
+ const [key,sky,ground,fill]=palettes[themes[id]||'daylight']
+ const out=id==='sports_courts'
+ const main=new T.DirectionalLight(key,out?2.36:1.88)
+ const rim=new T.DirectionalLight(fill,out?.37:.55)
+ main.position.set(4,-5,8);rim.position.set(-5,4,2.8)
+ scene.add(main,rim,new T.HemisphereLight(sky,ground,out?1.58:1.72))
+ const matte=texture(T,false),soft=texture(T,true),rounded=edgeBox(T)
+ const surface=new T.MeshStandardMaterial({map:matte,roughness:.76})
+ const mat=new T.MeshBasicMaterial({color:out?0x1d3649:0x263041,map:soft,transparent:true,depthWrite:false,opacity:out?.30:.215,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ const plane=new T.PlaneGeometry(1,1)
+ const size=(data[1]?.length||0)+(data[2]?.length||0)
+ const footprints=new T.InstancedMesh(plane,mat,Math.max(1,size))
+ footprints.count=0;footprints.frustumCulled=false;footprints.renderOrder=-2
+ footprints.name='바닥 접촉 그림자';scene.add(footprints)
+ const m=new T.Object3D(),profile=data[3]?.auditorium
+ const floor=profile&&g.AuditoriumStage?.surface(profile)
+ const W=meta.width,D=meta.depth
+ function shadows(walls){
+  let i=0
+  for(const [l,r,b,t,h,node] of walls){
+   const w=r-l,d=t-b,x=(r+l)/2,y=(b+t)/2
+   if(i>=size||w<.055||d<.055||w*d>12||x<=0||x>=W||y<=0||y>=D||h<.11||Math.max(w,d)>7)continue
+   const base=floor?.floor(x,y)??0
+   if(h<=base+.08||node!==undefined&&h>base+1.4)continue
+   const pad=Math.min(.45,.08+.12*(h-base))
+   m.scale.set(w*1.12+pad,d*1.12+pad,1)
+   m.position.set(x-pad*.065,y+pad*.075,base+.009)
+   m.rotation.x=floor?.tilt(y)||0
+   m.updateMatrix()
+   footprints.setMatrixAt(i++,m.matrix)
+  }
+  footprints.count=i;footprints.instanceMatrix.needsUpdate=true
+ }
+ let remaining=1450
+ return {surface,shadows,shape(geo,k,count,name){
+  if(k!==0||name==='shell'||name==='cut'||name.startsWith('av-floor')||count>remaining||count>840)return geo
+  remaining-=count
+  return rounded
+ },dispose(){
+  footprints.dispose();plane.dispose();mat.dispose();rounded.dispose();surface.dispose();soft.dispose();matte.dispose()
+ }}
+}
+g.CampusVisuals={setup}
+})(typeof window==='undefined'?globalThis:window)
+
+
+</script><script data-module="preview.js">
+/* GusanSchool local thumbnail renderer. No external network requests. */
+(function (global) {
+  'use strict';
+  const WIDTH = 800, HEIGHT = 450, ASPECT = WIDTH / HEIGHT;
+  const DEG = Math.PI / 180;
+  let renderer = null, webglUnavailable = false;
+  let queue = Promise.resolve();
+
+  // Choose an interior eye-level view, using the same rectangular collision
+  // information as the game. Never place the camera inside tall furniture.
+  function eyeCamera(T, data, meta) {
+    const W=Number(meta.width),D=Number(meta.depth),H=Number(meta.height)||2.8;
+    if(!(W>0&&D>0))return null;
+    if (data[3]?.auditorium) {
+      const camera=new T.PerspectiveCamera(54,ASPECT,.045,60);
+      camera.up.set(0,0,1);
+      camera.position.set(W/2,.56,data[3].auditorium.rise+1.71);
+      camera.lookAt(W/2,8.48,1.05);
+      camera.updateMatrixWorld(true);camera.updateProjectionMatrix();
+      return camera;
+    }
+    const eye=Math.min(1.48,H-.35), margin=.32;
+    const coll=(data[1]||[]).filter(v=>Array.isArray(v)&&v.length>=5);
+    const movable=(data[2]||[]).map(([i,p,w,d,h])=>[p[0]-w/2,p[0]+w/2,p[1]-d/2,p[1]+d/2,p[2]+h]);
+    const solids=coll.concat(movable);
+    const tall=solids.filter(r=>r[4]>eye-.10);
+    function clear(x,y) {
+      return x>margin&&x<W-margin&&y>margin&&y<D-margin&&
+        !solids.some(([l,r,b,t,h])=>h>.20&&x>l-.16&&x<r+.16&&y>b-.16&&y<t+.16);
+    }
+    function ray(x,y,dx,dy,blocks) {
+      let tmax=Math.min(dx>0?(W-x)/dx:dx<0?-x/dx:Infinity,dy>0?(D-y)/dy:dy<0?-y/dy:Infinity);
+      for(const [l,r,b,t] of blocks) {
+        let lo=0,hi=tmax;
+        for(const [a,v,m,n] of [[x,dx,l,r],[y,dy,b,t]]) {
+          if(Math.abs(v)<1e-8){if(a<m||a>n){lo=Infinity;break;}}
+          else {const p=(m-a)/v,q=(n-a)/v;lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q));}
+        }
+        if(lo<=hi&&lo>=0)tmax=Math.min(tmax,lo);
+      }
+      return Math.max(0,tmax);
+    }
+    const spawn=Array.isArray(meta.spawn)?meta.spawn:[W/2,D/2];
+    const candidates=[spawn];
+    for(const fx of [.10,.22,.50,.78,.90])
+      for(const fy of [.10,.22,.50,.78,.90])
+        if(fx<.24||fx>.76||fy<.24||fy>.76)candidates.push([fx*W,fy*D]);
+    let best=null,score=-Infinity;
+    for(const [x,y] of candidates) {
+      if(!clear(x,y))continue;
+      for(let i=0;i<16;i++) {
+        const a=i*Math.PI/8,dx=Math.cos(a),dy=Math.sin(a);
+        const main=ray(x,y,dx,dy,tall);
+        if(main<Math.min(1.4,Math.min(W,D)*.45))continue;
+        const spread=[-.45,-.22,.22,.45].map(v=>ray(x,y,Math.cos(a+v),Math.sin(a+v),tall));
+        const avg=spread.reduce((s,v)=>s+v,0)/spread.length;
+        const nearby=ray(x,y,dx,dy,solids.filter(r=>r[4]>.30));
+        // Favour depth, a broad opening, foreground furniture and the original spawn.
+        const rank=Math.min(main,10)*.65+Math.min(avg,8)*.75+
+          (nearby>0.7&&nearby<4.5?.65:0)+
+          (1-Math.min(1,Math.hypot(x-spawn[0],y-spawn[1])/Math.hypot(W,D)))*.6;
+        if(rank>score){score=rank;best={x,y,dx,dy};}
+      }
+    }
+    if(!best&&clear(...spawn)) {
+      const dx=W/2-spawn[0],dy=D/2-spawn[1],n=Math.hypot(dx,dy)||1;
+      best={x:spawn[0],y:spawn[1],dx:dx/n||0,dy:dy/n||1};
+    }
+    if(!best)return null;
+    const camera=new T.PerspectiveCamera(48,ASPECT,.045,Math.max(60,Math.hypot(W,D)*3));
+    camera.up.set(0,0,1);
+    camera.position.set(best.x,best.y,eye);
+    camera.lookAt(best.x+best.dx*5,best.y+best.dy*5,eye-.40);
+    camera.updateMatrixWorld(true);camera.updateProjectionMatrix();
+    return camera;
+  }
+
+  function prepare(T, data, meta, overview=false, id='') {
+    if (!Array.isArray(data) || !Array.isArray(data[0])) throw Error('공간 데이터 형식 오류');
+    const interiorCamera=overview?null:eyeCamera(T,data,meta);
+    const scene = new T.Scene();
+    scene.background = new T.Color(0xe9efeb);
+    const groups = [], hidden = [], geometries = [
+      new T.BoxGeometry(1,1,1),
+      new T.SphereGeometry(.5, 16, 12)
+    ];
+    const material = new T.MeshStandardMaterial({roughness:.9});
+    const dummy = new T.Object3D();
+    const color = new T.Color();
+    const meshes = [];
+    const studio=global.CampusVisuals?.setup(T,scene,id,meta,data);
+    let count = 0;
+    for (const [i, node] of data[0].entries()) {
+      const [name, parent, pos, heading, parts, tilt] = node;
+      // Keep walls and ceiling in the interior view. Hide the player only.
+      // The cutaway fallback hides the shell to show the full room.
+      hidden[i] = (!interiorCamera && i === 2) || name === 'student' || !!hidden[parent];
+      const g = new T.Group();
+      groups.push(g);
+      (groups[parent] || scene).add(g);
+      g.position.set(...pos);
+      g.rotation.order = 'ZXY';
+      g.rotation.z = heading * DEG;
+      if (tilt) { g.rotation.x = tilt[0] * DEG; g.rotation.y = tilt[1] * DEG; }
+      if (hidden[i]) { g.visible = false; continue; }
+      for (let k=0;k<2;k++) {
+        const list = parts.filter(p => p[7] === k);
+        if (!list.length) continue;
+        const inst = new T.InstancedMesh(studio?.shape(geometries[k],k,list.length,name)||geometries[k], !k&&studio?studio.surface:material, list.length);
+        for (let j=0;j<list.length;j++) {
+          const [x,y,z,w,d,h,c] = list[j];
+          dummy.position.set(x,y,z); dummy.scale.set(w,d,h); dummy.updateMatrix();
+          inst.setMatrixAt(j,dummy.matrix);
+          inst.setColorAt(j,color.set('#'+c));
+        }
+        inst.instanceMatrix.needsUpdate = true;
+        if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+        g.add(inst); meshes.push(inst); count += list.length;
+      }
+    }
+    if (!count) { studio?.dispose(); geometries.forEach(g=>g.dispose()); material.dispose(); throw Error('표시할 도형이 없습니다'); }
+    const av=data[3]?.auditorium;
+    let stage;
+    if(av){
+      const model=global.AuditoriumStage.surface(av);
+      stage=global.AuditoriumStage.createMesh(T,model);
+      groups[1].add(stage);
+      const outline=data[0].findIndex(row=>row[0]==='av-outline');
+      if(outline>=0)groups[outline].visible=!interiorCamera;
+    }
+    scene.updateMatrixWorld(true);
+    const bounds = new T.Box3();
+    for (const mesh of meshes) {
+      mesh.computeBoundingBox();
+      bounds.union(mesh.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
+    }
+    if (bounds.isEmpty()) throw Error('공간 경계가 비어 있습니다');
+    const center = bounds.getCenter(new T.Vector3());
+    const size = bounds.getSize(new T.Vector3());
+    const dist = Math.max(size.length(), 1) * 2.2;
+    const camera = new T.OrthographicCamera(-1,1,1,-1,.01,dist*4);
+    camera.up.set(0,0,1);
+    camera.position.copy(center).add(new T.Vector3(.43,-1,1.05).normalize().multiplyScalar(dist));
+    camera.lookAt(center); camera.updateMatrixWorld(true);
+    let maxX=0,maxY=0;
+    for (const x of [bounds.min.x,bounds.max.x])
+      for (const y of [bounds.min.y,bounds.max.y])
+        for (const z of [bounds.min.z,bounds.max.z]) {
+          const p = new T.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse);
+          maxX = Math.max(maxX,Math.abs(p.x)); maxY = Math.max(maxY,Math.abs(p.y));
+        }
+    const halfHeight = Math.max(maxY,maxX/ASPECT,.1)*1.13;
+    camera.left=-halfHeight*ASPECT; camera.right=halfHeight*ASPECT;
+    camera.top=halfHeight; camera.bottom=-halfHeight; camera.updateProjectionMatrix();
+    if(studio){studio.shadows(data[1]||[])}else{
+    const sun=new T.DirectionalLight(0xfff4dd,1.9);
+    sun.position.set(-4,-6,10);
+    scene.add(sun,new T.HemisphereLight(0xffffff,0x889b9c,1.85));}
+    return {scene,camera:interiorCamera||camera,meshes,stage,count,dispose(){
+      studio?.dispose();
+      if(stage){stage.geometry.dispose();stage.material.dispose();}
+      meshes.forEach(m=>m.dispose());
+      geometries.forEach(g=>g.dispose()); material.dispose();
+    }};
+  }
+
+  function getRenderer(T) {
+    if (!renderer) {
+      renderer = new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+      renderer.setPixelRatio(1); renderer.setSize(WIDTH,HEIGHT,false);
+      renderer.outputColorSpace=T.SRGBColorSpace;
+    }
+    return renderer;
+  }
+
+  // CPU fallback: axonometric projection of boxes using a normal 2D canvas.
+  // Ellipsoids are approximated by their boxes here only.
+  function fallback(T, prepared) {
+    const canvas=document.createElement('canvas'); canvas.width=WIDTH; canvas.height=HEIGHT;
+    const ctx=canvas.getContext('2d'); if(!ctx)throw Error('미리보기 Canvas 지원 없음');
+    ctx.fillStyle='#e9efeb'; ctx.fillRect(0,0,WIDTH,HEIGHT);
+    const cube=[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],
+      [-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]];
+    const sides=[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+    const faces=[], matrix=new T.Matrix4(), world=new T.Matrix4(), c=new T.Color();
+    for(const mesh of prepared.meshes) {
+      for(let j=0;j<mesh.count;j++) {
+        mesh.getMatrixAt(j,matrix); mesh.getColorAt(j,c);
+        world.multiplyMatrices(mesh.matrixWorld,matrix);
+        const p=cube.map(v=>new T.Vector3(...v).applyMatrix4(world).project(prepared.camera));
+        for(let i=0;i<sides.length;i++) {
+          const q=sides[i].map(k=>p[k]);
+          const cross=(q[1].x-q[0].x)*(q[2].y-q[0].y)-(q[1].y-q[0].y)*(q[2].x-q[0].x);
+          if(cross<=0)continue;
+          const shade=[.7,1,.85,.72,.82,.76][i];
+          faces.push({q,z:q.reduce((s,v)=>s+v.z,0)/4,fill:'#'+c.clone().multiplyScalar(shade).getHexString()});
+        }
+      }
+    }
+    // WebGL을 쓰지 못하는 환경에서도 곡선 상판이 남도록 삼각형을 투영한다.
+    if(prepared.stage){
+      const {geometry,matrixWorld}=prepared.stage, {position,color}=geometry.attributes;
+      const index=geometry.index.array;
+      for(let i=0;i<index.length;i+=3){
+        const q=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(position,index[i+j])
+          .applyMatrix4(matrixWorld).project(prepared.camera));
+        if((q[1].x-q[0].x)*(q[2].y-q[0].y)<=(q[1].y-q[0].y)*(q[2].x-q[0].x))continue;
+        faces.push({q,z:(q[0].z+q[1].z+q[2].z)/3,fill:'#'+c.fromBufferAttribute(color,index[i]).getHexString()});
+      }
+    }
+    faces.sort((a,b)=>b.z-a.z);
+    for(const {q,fill} of faces) {
+      ctx.beginPath(); q.forEach((v,i)=>{const x=(v.x+1)*WIDTH/2,y=(1-v.y)*HEIGHT/2;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+      ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    }
+    return canvas.toDataURL('image/jpeg',.88);
+  }
+
+  async function render(id, meta, tile) {
+    const T = global.THREE;
+    if (!T) throw Error('Three.js 로딩 실패');
+    const resp=await fetch('rooms/'+encodeURIComponent(id)+'.json',{cache:'no-store'});
+    if(!resp.ok)throw Error('공간 데이터 로딩 실패');
+    const data=await resp.json();
+    const prepared=prepare(T,data,meta,webglUnavailable,id);
+    try {
+      let url;
+      if(!webglUnavailable) {
+        try {
+          const r=getRenderer(T);r.render(prepared.scene,prepared.camera);
+          url=r.domElement.toDataURL('image/jpeg',.88);
+        } catch(err) {
+          console.warn('WebGL thumbnail fallback',err);
+          webglUnavailable=true; if(renderer){renderer.dispose();renderer=null;}
+        }
+      }
+      if(!url){
+        if(prepared.camera.isPerspectiveCamera){
+          const cutaway=prepare(T,data,meta,true,id);
+          try{url=fallback(T,cutaway);}finally{cutaway.dispose();}
+        }else url=fallback(T,prepared);
+      }
+      const img=document.createElement('img');
+      img.alt=meta.name+' 3D 미리보기'; img.className='room-preview';
+      img.src=url; img.decoding='async'; tile.replaceWith(img);
+    } finally {prepared.dispose();}
+  }
+
+  function schedule(id,meta,tile) {
+    const run=()=>{queue=queue.then(()=>render(id,meta,tile)).catch(err=>{
+      console.warn('미리보기 생성 실패:',id,err);
+      tile.textContent=meta.name;
+      tile.title='미리보기를 생성하지 못했지만 공간 열기를 시도할 수 있습니다.';
+    });};
+    if('IntersectionObserver' in global) {
+      const observer=new IntersectionObserver(entries=>{
+        if(entries.some(e=>e.isIntersecting)){observer.disconnect();run();}
+      },{rootMargin:'400px'});
+      observer.observe(tile);
+    } else run();
+  }
+  const api={schedule,prepare,eyeCamera};
+  if(typeof module!=='undefined' && module.exports)module.exports=api;
+  else global.RoomPreview=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
 <script src="friends.js"></script>
 <script src="mascot.js"></script>
 <script data-module="actors.js">
@@ -510,6 +1165,113 @@ let attempt=0,rooms={},room='',avatar,multi,dialog,main,tab='',selected='all',fe
 const dest=id=>'play.html?room='+encodeURIComponent(id)+'&avatar='+encodeURIComponent(avatar())+(multi()?'&multi=1':'')
 const labels={"clinic": "보건실", "classroom": "교실", "art_room": "미술실", "auditorium": "시청각실", "broadcast_room": "방송실", "cafeteria": "급식실", "computer_lab": "컴퓨터실", "gymnasium": "체육관", "music_room": "음악실", "science_lab": "과학실", "shoe_lockers": "신발장", "sports_courts": "풋살장 · 휴식공간 · 농구장", "studyroom": "자습실", "tech_lab": "기술·가정실", "vending_room": "자판기 공간"}
 const label=id=>rooms[id]?.name||labels[id]||'전체'
+// 15개의 공간과 13개 채널에 고정된 공개 초대 번호. 끝자리는 입력 오류를 검출한다.
+const roomCodes=['clinic','classroom','art_room','auditorium','broadcast_room','cafeteria','computer_lab','gymnasium','music_room','science_lab','shoe_lockers','sports_courts','studyroom','tech_lab','vending_room']
+const two=n=>String(n).padStart(2,'0')
+function makeCode(id,ch){
+ const n=roomCodes.indexOf(id)+1
+ if(!n||!Number.isInteger(ch)||ch<1||ch>13)return ''
+ const digits=two(n)+two(ch)
+ const check=Array.from(digits).reduce((s,c,i)=>s+Number(c)*(i%2?3:1),0)%10
+ return 'GS-'+digits+'-'+check
+}
+function parseCode(text){
+ const raw=String(text||'').trim().toUpperCase().replace(/[-\s]/g,'').replace(/^GS/,'')
+ if(!/^\d{5}$/.test(raw))return null
+ const id=roomCodes[Number(raw.slice(0,2))-1],channel=Number(raw.slice(2,4)),code=makeCode(id,channel)
+ return code&&code.replace(/\D/g,'')===raw?{id,channel,code,name:label(id)}:null
+}
+g.TourInvite={make:makeCode,parse:parseCode}
+function invitePage(){
+ if(room){
+  const pane=group(main,label(room)+' · '+(net?net.channel+'번 방':'연결 대기'))
+  if(!net){el('p',pane,'멀티플레이 입장이 완료되면 이곳에서 친구를 초대할 수 있어요.');return}
+  const code=makeCode(room,net.channel)
+  const url=new URL('index.html',location.href)
+  url.searchParams.set('invite',code);url.hash='friends'
+  const codeBox=el('input',pane,'','code9')
+  codeBox.readOnly=true;codeBox.value=code;codeBox.setAttribute('aria-label','친구 초대 코드')
+  const note=el('p',pane,'같은 버전의 첫 화면에서 ‘초대 코드로 참여’를 누르고 위 번호를 입력하세요.')
+  const line=el('div',pane,'','c8line')
+  const out=el('input',pane);out.value=url.href;out.readOnly=true;out.setAttribute('aria-label','초대 주소')
+  const copy=async(input,txt)=>{
+   try{await g.navigator.clipboard.writeText(input.value);note.textContent=txt+' 복사했어요.'}
+   catch{input.focus();input.select?.();note.textContent='선택된 내용을 길게 눌러 복사하세요.'}
+  }
+  note.setAttribute('role','status')
+  btn(line,'코드 복사',()=>copy(codeBox,'코드를'))
+  btn(line,'링크 복사',()=>copy(out,'링크를'),'soft8')
+  if(typeof g.navigator?.share==='function')btn(line,'친구에게 공유',async()=>{
+   try{await g.navigator.share({title:'구산고 캠퍼스 퀘스트',text:label(room)+' '+net.channel+'번 방에서 만나자! 초대 코드 '+code,url:url.href})}
+   catch(e){if(e.name!=='AbortError')note.textContent='공유를 열지 못했어요. 코드나 링크를 직접 복사해 주세요.'}
+  })
+  el('small',pane,'정원 10명 · 공간과 방 번호를 가리키는 고정 코드예요. 비공개 방이나 자리 예약 기능은 없어요.')
+ }else{
+  const pane=group(main,'친구가 보내 준 코드를 입력하세요')
+  const input=el('input',pane,'','code9')
+  input.type='text';input.maxLength=18;input.placeholder='GS-0101-6';input.autocomplete='off'
+  input.setAttribute('aria-label','초대 코드');input.setAttribute('autocapitalize','characters')
+  const note=el('p',pane,'숫자 다섯 자리만 입력해도 돼요.')
+  note.setAttribute('role','status')
+  function preview(){
+   const v=parseCode(input.value)
+   note.textContent=v?v.name+' · '+v.channel+'번 방으로 초대받았어요.':'코드를 다시 확인해 주세요. 숫자는 다섯 자리예요.'
+   return v
+  }
+  const join=()=>{
+   const v=preview()
+   if(!v){input.focus();return}
+   const url=new URL('index.html',location.href)
+   url.searchParams.set('invite',v.code);url.hash='friends';location.href=url.href
+  }
+  input.oninput=()=>{if(input.value.replace(/\D/g,'').length>=5)preview();else note.textContent='숫자 다섯 자리만 입력해도 돼요.'}
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();join()}}
+  btn(pane,'캐릭터 선택하기 →',join)
+  el('p',pane,'한 방에 최대 10명이 함께해요. 가득 찬 방은 자리가 날 때까지 기다려 주세요.')
+ }
+}
+
+const dayLabel=()=>{const d=new Date(Date.now()+32400000);return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+('일월화수목금토'[d.getUTCDay()])+'요일'}
+let category='all'
+const rowsFor=key=>{
+ const src=feed?.date===day()?feed[key]:null,rows=src?.rows||src
+ return Array.isArray(rows)?rows:null
+}
+function daily(){
+ const meals=rowsFor('meals'),events=rowsFor('calendar'),posts=rowsFor('notice')
+ const lunch=meals?.find(v=>v.name==='중식')||meals?.[0]
+ const empty=loading?'불러오는 중…':'조회가 지연돼요. 학교 원문 보기 ↗'
+ const meal=lunch?lunch.items.map(s=>s.replace(/\s*\([\d. ,]+\)/g,'').trim()).filter(Boolean).join(' · '):meals?'오늘은 등록된 급식이 없어요.':empty
+ const ev=events?.[0],post=posts?.[0]
+ const live=[settings.notice,settings.event,...active(settings,'').map(v=>v.text)].filter(Boolean)[0]
+ const set=(id,txt)=>{const e=$(id);if(e&&e.textContent!==txt)e.textContent=txt}
+ set('today9',dayLabel())
+ set('meal9',meal);set('lunch9',lunch?.name||'급식')
+ set('agenda9',ev?ev.date.slice(4,6)+'.'+ev.date.slice(6)+'  '+ev.title:events?'앞으로 14일간 등록된 일정이 없어요.':empty)
+ set('post9',live||post?.title||(posts?'현재 등록된 공지가 없어요.':empty))
+ set('postLabel9',live?'학생회 알림':'학교 공지')
+ const p=P.progress()
+ set('rank9',p.title+'  ·  '+p.total+'/20')
+ set('mealTile9',lunch?'오늘의 '+lunch.name+' · '+meal:meal)
+ set('cafeteria9',lunch?'오늘의 '+lunch.name+'  ·  '+meal:'오늘의 식단 보기 →')
+}
+function catchUp(){
+ if(document.hidden)return
+ if(feed?.date!==day()){feed=null;daily()}
+ const visible=(!room||room==='cafeteria'||(tab==='school'&&dialog.open))
+ if(visible&&(!feed||Date.now()-feed.checked>=300000)&&Date.now()-attempt>=(feed?300000:60000))refresh()
+}
+function schoolAt(key){
+ category=key||'all';open('school')
+}
+function desk(){
+ const init=(id,fn)=>{if($(id))$(id).onclick=fn}
+ for(const [id,key] of [['todayMeals9','meals'],['todayEvents9','calendar'],['todayNews9','notice'],['schoolAll9','all'],['life9','all']])init(id,()=>schoolAt(key))
+ init('join9',()=>open('invite'))
+ daily()
+ if(!room||room==='cafeteria')refresh()
+}
+
 function controls(){
  const root=document.documentElement
  const val=P.get('gusan.controls')||'auto'
@@ -535,14 +1297,8 @@ function showSettings(){
  input.oninput=()=>{P.set('gusan.look',input.value);api.sensitivity=+input.value;val.textContent=' '+input.value+'배'}
  el('small',s,'조작 설정은 이 브라우저에 저장돼요. 화면 품질은 동일해요.')
  if(room)el('p',s).id='fps8'
- if(net){
-  const invite=group(main,label(room)+' · '+net.channel+'번 방')
-  const url=new URL('play.html',location.href)
-  url.search=new URLSearchParams({room,multi:'1',channel:net.channel})
-  const out=el('input',invite);out.value=url.href;out.readOnly=true;out.setAttribute('aria-label','초대 주소')
-  const b=btn(invite,'같은 방 초대 링크 복사',async()=>{try{await navigator.clipboard.writeText(out.value);b.textContent='복사했어요'}catch{out.select();b.textContent='주소를 길게 눌러 복사하세요'}})
-  el('small',invite,'같은 공간과 방 번호로 들어와요. 최대 8명이 함께할 수 있어요.')
- }
+ if(room&&multi())btn(s,'친구 초대',()=>open('invite'))
+
 }
 const quiz=[
  ['교실에서 다른 활동을 하기 전에는?', ['휴대폰을 제출해요','선풍기부터 켜요'],0],
@@ -618,6 +1374,7 @@ function refreshStaff(v){
 }
 function update(){
  if(!dialog)return
+ daily()
  if($('staff8'))notices($('staff8'))
  if($('bulletin8')){
   const text=[settings.notice,settings.event,settings.rooms7?.[room]?.notice,...active(settings,room,Date.now()+(net?.offset?.()||0)).map(a=>a.text)].filter(Boolean).join(' · ')
@@ -643,7 +1400,7 @@ async function poll(){
 async function refresh(){
  if(loading)return
  if(feed?.date!==day()){feed=null;if(tab==='school'&&dialog.open)renderFeed()}
- attempt=Date.now();loading=true;error=false
+ attempt=Date.now();loading=true;error=false;daily()
  if($('sync8'))$('sync8').textContent='학교 소식을 확인하고 있어요…'
  try{
   const r=await fetch('/api/school',{cache:'no-store',signal:AbortSignal.timeout(8500)})
@@ -652,7 +1409,7 @@ async function refresh(){
   if(!Number.isFinite(data.checked)||data.date!==day())throw Error()
   feed=data
  }catch{error=true;if(feed?.date!==day())feed=null}
- finally{loading=false;if(tab==='school'&&dialog.open)renderFeed()}
+ finally{loading=false;daily();if(tab==='school'&&dialog.open)renderFeed()}
 }
 function renderFeed(){
  const box=$('feed8')
@@ -660,15 +1417,17 @@ function renderFeed(){
  box.replaceChildren()
  $('sync8').textContent=(error?'갱신 실패 · 원문을 확인하세요. ':'')+(feed?'조회 '+times(feed.checked)+' KST · 5분 간격 확인':loading?'조회 중…':'')
  for(const [key,[name,path]] of Object.entries(links)){
+  if(category!=='all'&&key!==category)continue
   const s=group(box,name),raw=feed?.[key],rows=raw?.rows||raw
   if(key==='meals'){
+   if(!room){const jump=link(s,'급식실 식판 미션으로 →',dest('cafeteria'));jump.className='lunchJump9'}
    const filter=el('select',s);filter.setAttribute('aria-label','알레르기 번호 강조')
    for(const [i,n] of ['알레르기 번호 강조',...allergens].entries())el('option',filter,i?i+'. '+n:n).value=i
    filter.value=chosen||'0'
    filter.onchange=()=>{chosen=filter.value;renderFeed();$('feed8').querySelector('select')?.focus()}
    el('small',s,'식단에 표기된 번호만 강조해요. 재료·변경 사항은 학교 원문에서 확인하세요.')
   }
-  if(!Array.isArray(rows))el('p',s,loading?'조회 중…':'자동 조회 불가')
+  if(!Array.isArray(rows))el('p',s,loading?'조회 중…':'연결이 지연되고 있어요. 아래 학교 원문에서 확인해 주세요.')
   else if(!rows.length)el('p',s,key==='meals'?'오늘 등록된 식단이 없어요.':'조회된 항목이 없어요.')
   else for(const v of rows){
    if(key==='meals'){
@@ -679,9 +1438,14 @@ function renderFeed(){
   if(raw?.limited)el('small',s,'일부 항목만 표시합니다. 전체 내용은 원문을 확인하세요.')
   link(s,name+' 원문 ↗',origin+path)
  }
- for(const a of box.querySelectorAll('a')){a.target='_blank';a.rel='noopener noreferrer'}
+ for(const a of box.querySelectorAll('a'))if(a.className!=='lunchJump9'){a.target='_blank';a.rel='noopener noreferrer'}
 }
 function school(){
+ const tabs=el('div',main,'','c8line sources9')
+ for(const [k,name] of [['all','전체'],['meals','급식'],['calendar','일정'],['notice','공지'],['club','동아리'],['council','학생회']]){
+  const b=btn(tabs,name,()=>schoolAt(k),'soft8')
+  b.setAttribute('aria-pressed',String(category===k))
+ }
  const s=group(main,'학생회 소식')
  el('p',s).id='staff8';update()
  const line=el('div',main,'','c8line')
@@ -699,6 +1463,7 @@ function open(which){
  for(const b of dialog.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab))
  if(which==='passport')passport()
  if(which==='school')school()
+ if(which==='invite')invitePage()
  if(which==='controls')showSettings()
  if(!dialog.open){g.dispatchEvent(new Event('blur'));dialog.showModal()}
  dialog.scrollTop=0
@@ -708,7 +1473,7 @@ function home(){
  if(!bar)return
  bar.replaceChildren()
  el('strong',bar,p.title+'  ·  '+p.total+'/20')
- btn(bar,'탐방 여권',()=>open('passport'));btn(bar,'학교생활',()=>open('school'))
+ btn(bar,'탐방 여권',()=>open('passport'));btn(bar,'학교생활',()=>schoolAt('all'));btn(bar,'초대 코드',()=>open('invite'),'soft8')
  btn(bar,'조작 설정',()=>open('controls'),'soft8')
  const next=Object.keys(P.levels).find(k=>!P.stamped(k))
  if(next)link(bar,'다음 · '+label(next)+' →',dest(next))
@@ -725,26 +1490,28 @@ function home(){
 function init(opt){
  if(!document.documentElement||dialog)return
  room=opt.room||'';avatar=opt.avatar;multi=opt.multi;rooms=opt.rooms||{}
- dialog=el('dialog',document.body);dialog.id='campus8';dialog.setAttribute('aria-label','구산고 탐방 안내')
+ dialog=el('dialog',document.body);dialog.id='campus8';dialog.setAttribute('aria-label','구산고 캠퍼스 퀘스트 안내')
  const nav=el('div',dialog,'','c8line top8')
- for(const [id,n] of [['passport','여권'],['school','학교생활'],['controls','조작']])btn(nav,n,()=>open(id),'soft8').dataset.tab=id
+ for(const [id,n] of [['passport','여권'],['school','학교생활'],['controls','조작']])btn(nav,n,()=>id==='school'?schoolAt('all'):open(id),'soft8').dataset.tab=id
  btn(nav,'닫기',()=>dialog.close())
  main=el('div',dialog)
  controls()
  const dock=room?$('bar8'):$('start8')
  if(dock){
   btn(dock,room?'여권':'탐방 여권',()=>open('passport'))
-  btn(dock,room?'소식':'학교생활',()=>open('school'))
+  btn(dock,room?'소식':'학교생활',()=>schoolAt('all'))
+  if(room&&multi())btn(dock,'초대',()=>open('invite'),'invite9')
   btn(dock,'조작',()=>open('controls'))
  }
  if(room){
   const b=btn($('tour-goal').children[1],'',()=>open('school'));b.id='bulletin8';b.hidden=true
  }
+ desk()
  g.addEventListener('resize',controls)
- g.addEventListener('pageshow',()=>{if(!room)home()})
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();if(tab==='school'&&dialog.open)refresh()}})
+ g.addEventListener('pageshow',()=>{if(!room){home();catchUp()}})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();catchUp()}})
  poll();setInterval(poll,60000)
- setInterval(()=>{if(!document.hidden){update();if(dialog.open&&tab==='school'&&(feed?.date!==day()||Date.now()-feed.checked>=300000)&&Date.now()-attempt>=300000)refresh()}},15000)
+ setInterval(()=>{if(!document.hidden){update();catchUp()}},15000)
 }
 let frames=0,lastSample=0
 function measure(now){
@@ -752,11 +1519,11 @@ function measure(now){
  frames++
  if(now-lastSample<1000)return
  const stat=tab==='controls'&&dialog.open&&$('fps8')
- if(stat)stat.textContent='최근 화면 갱신  ·  '+Math.round(frames*1000/(now-lastSample))+' FPS'+(net?'   /   방 인원 '+(1+net.peers.size)+'/8':'')
+ if(stat)stat.textContent='최근 화면 갱신  ·  '+Math.round(frames*1000/(now-lastSample))+' FPS'+(net?'   /   방 인원 '+(1+net.peers.size)+'/10':'')
  frames=0;lastSample=now
 }
-const api=g.Campus={init,measure,active,codes,openPage:open,refreshStaff,home(v){if(!dialog)return;if(v)rooms=v;home()},
- connect(c){net=c},get open(){return !!dialog?.open},sensitivity:1,touch:false}
+const api=g.Campus={init,measure,active,codes,openPage:open,refreshStaff,home(v){if(!dialog)return;if(v)rooms=v;home();catchUp()},
+ schoolAt,connect(c){net=c;if(dialog?.open&&tab==='invite')open('invite')},get open(){return !!dialog?.open},sensitivity:1,touch:false}
 })(window)
 
 </script><script data-module="home.js">
@@ -861,8 +1628,8 @@ function pick(person){
 }
 $('replay').onclick=()=>scene?scene.play():standIn()
 const basics={
-  clinic:['1F','진료 공간과 휴게실, 사무실을 둘러봐.'],
-  classroom:['2F','자리에 앉고 선풍기를 켜거나 교탁에 휴대폰을 제출해 봐.']
+  clinic:['1F','노크하고 입장한 뒤 빈 침대 옆에서 쉬어 봐.'],
+  classroom:['2F','교탁에 휴대폰을 제출한 뒤 의자에 앉고 선풍기를 켜 봐.']
 }
 function element(tag,text,className){
   const el=document.createElement(tag)
@@ -895,18 +1662,30 @@ async function rooms(){
       card.append(tile)
       if(floor&&!['미지정','미확인'].includes(floor))card.append(element('span',floor,'floor'))
       card.append(element('h3',meta.name),element('p',info||''))
+      if(id==='cafeteria'){
+        const info9=element('div','오늘의 급식을 확인하고 있어요.','mealTile9');info9.id='mealTile9';card.append(info9)
+      }
       $('tiles').append(card)
       if(!fixed)window.RoomPreview?.schedule(id,meta,tile)
     }
     loaded=true;window.Campus?.home(catalog);$('notice').hidden=true
   }catch(err){$('notice').textContent='공간 목록을 열지 못했어. app.py로 서버를 실행하거나 단일 HTML 파일을 열어 줘.'}
 }
+function incoming(){return window.TourInvite?.parse(new URLSearchParams(location.search).get('invite'))}
 function show(){
   $('roomHeading').textContent=mode()?'멀티 · 어디로 갈까?':'어디로 갈까?'
-  const screen=location.hash==='#rooms'?'rooms':location.hash==='#friends'?'friends':'home'
+  const screen=location.hash==='#rooms'?'rooms':location.hash==='#friends'||new URLSearchParams(location.search).has('invite')?'friends':'home'
   for(const page of ['home','friends','rooms'])$(page).hidden=page!==screen
   if(screen!=='friends'){scene?.dispose();scene=null}
-  if(screen==='friends'){pick(chosen);$('pickHeading').focus({preventScroll:true})}
+  if(screen==='friends'){
+    const target=incoming()
+    $('pickHeading').textContent=target?target.name+' · '+target.channel+'번 방':'누구와 함께할까?'
+    $('choose').textContent=target?'친구가 있는 방으로 →':'공간 선택 →'
+    $('next9').textContent=target?'초대받은 방':'공간 선택'
+    $('inviteWarn9').hidden=!!target||!new URLSearchParams(location.search).has('invite')
+    $('choose').disabled=!$('inviteWarn9').hidden
+    pick(chosen);$('pickHeading').focus({preventScroll:true})
+  }
   if(screen==='rooms'){
     chosen=fromURL(location.search);remember(chosen);rooms()
     $('roomHeading').focus({preventScroll:true})
@@ -921,11 +1700,16 @@ function go(page,flag=mode()){
 $('start').onclick=()=>go('friends','')
 $('together').onclick=()=>go('friends','&multi=1')
 $('homeLink').onclick=$('restart').onclick=()=>go('home')
-$('choose').onclick=()=>{remember(chosen);go('rooms')}
+$('choose').onclick=()=>{
+  const target=incoming()
+  remember(chosen)
+  if(target){location.href='play.html?room='+target.id+'&avatar='+chosen.id+'&multi=1&channel='+target.channel;return}
+  if(!new URLSearchParams(location.search).has('invite'))go('rooms')
+}
 $('again').onclick=$('selected').onclick=()=>go('friends')
 window.addEventListener('popstate',show)
 window.addEventListener('keydown',e=>{
-  if(window.Campus?.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+  if(window.Campus?.open||e.target?.matches?.('input,textarea,select')||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.key==='Escape'&&location.hash)go(location.hash==='#rooms'?'friends':'home')
   if(e.code==='KeyZ'&&!$('friends').hidden)$('replay').click()
   if(e.key==='Enter'&&!$('home').hidden&&e.target.tagName!=='BUTTON')$('start').click()

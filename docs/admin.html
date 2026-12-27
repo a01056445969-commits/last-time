@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>구산고 탐방 · 학생회 운영실</title>
+<title>구산고 캠퍼스 퀘스트 · 학생회 운영실</title>
 <style>
 *{box-sizing:border-box}
 :root{font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;color:#162f38;background:#f1f6f5;--green:#006956;--line:#d7e4e1}
@@ -66,7 +66,7 @@ hr{border:none;border-top:1px solid var(--line);margin:24px 0 18px}
 <body>
 <header><div><div class="brand">
 <svg viewBox="0 0 40 40" aria-hidden="true" fill="none"><rect width="40" height="40" rx="12" fill="#076452"/><path d="M7 17 20 9l13 8M10 16v14h20V16M17 30v-8h6v8" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/><circle cx="20" cy="16.3" r="2.3" fill="#a6f0bf"/></svg>
-구산고 탐방</div><a href="index.html">탐방 홈으로 ↗</a></div></header>
+구산고 캠퍼스 퀘스트</div><a href="index.html">탐방 홈으로 ↗</a></div></header>
 <main>
 <form class="panel" id="login">
 <b class="tag">학생회 전용</b>
@@ -202,7 +202,7 @@ function render8(){
   }
   queue.append(row)
  }
- if(denied8){queue.textContent='신고함을 열 수 없어요. V8 규칙을 확인해 주세요.';return}
+ if(denied8){queue.textContent='신고함을 열 수 없어요. V9 규칙을 확인해 주세요.';return}
  for(const [uid,end] of Object.entries(mutes)){
   line(end>clock()?'채팅 제한 중':'제한 종료',uid.slice(-5)+' · '+korean(end).replace('T',' ')+'까지',[[end>clock()?'제한 해제':'기록 삭제',()=>save({['mutes8/'+uid]:null},'제한 기록을 지웠어요.')]])
  }
@@ -339,7 +339,7 @@ async function save(changes,success,after){
   if(key!==session)return
   after?.();say(success)
  }catch(err){
-  if(key===session)say('저장하지 못했어요. 관리자 권한과 Firebase V8 규칙, 네트워크를 확인하세요.',true)
+  if(key===session)say('저장하지 못했어요. 관리자 권한과 Firebase V9 규칙, 네트워크를 확인하세요.',true)
  }finally{if(key===session){busy=false;render()}}
 }
 for(const field of fields)$(field).oninput=()=>{

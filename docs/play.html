@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>먼작귀와 함께하는 구산고 탐방</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>구산고 캠퍼스 퀘스트</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;overflow:hidden;background:#142736;color:white;font:600 14px system-ui,sans-serif}canvas{display:block}header,nav,footer,#actions,#joy,#hint{position:fixed;display:flex;align-items:center;gap:6px;border-radius:17px;padding:6px;background:#112432ed;box-shadow:0 4px 20px #14273425}header{top:16px;left:16px;padding:11px 16px;gap:12px}b{color:#79efd0;font-size:20px}small{color:#9ddcd6}nav{top:16px;right:16px}button{font:inherit;color:white;border:none;background:#ffffff12;border-radius:11px;padding:11px;cursor:pointer}button:hover{background:#ffffff30}.on,button:active{background:#80f2cd;color:#12313c}footer,#hint{left:50%;transform:translateX(-50%);bottom:18px;padding:12px 18px;white-space:nowrap;font-size:13px}#hint{bottom:84px;color:#9effdc}#actions,#joy{display:none}#joy{left:22px;bottom:22px;width:114px;height:114px;border-radius:60px;justify-content:center;background:#10293899;border:2px solid #ffffff75}i{background:#88f2d4;width:46px;height:46px;border-radius:50%}#actions{right:18px;bottom:22px;flex-direction:column}#actions button{width:86px}
 @media(pointer:coarse),(max-width:760px){footer{display:none}#actions,#joy{display:flex}#hint{bottom:165px}header,nav{top:6px;font-size:12px}header{left:6px;padding:6px 10px}nav{right:6px}button{padding:9px}}
@@ -69,6 +69,95 @@ aside{position:fixed;right:16px;top:82px;padding:5px;border-radius:14px;backgrou
 @media(max-width:640px){#room-tools[data-room="gymnasium"]{top:102px}}
 @media(max-height:450px) and (max-width:640px){#room-tools[data-room="gymnasium"]{top:95px;width:148px}}
 </style>
+<script data-module="visuals.js">
+// 실내 카드와 플레이 화면이 같은 조명과 모서리 처리를 사용한다.
+;(function(g){
+'use strict'
+const palettes={
+ daylight:[0xffefd9,0xe9f5ff,0xead6be,0xbae2ff],
+ reading:[0xffe5bd,0xfffaf1,0xdac6bd,0xbce2ff],
+ studio:[0xf5faff,0xdcefff,0xe0cfbf,0xa6d5ff],
+ outside:[0xffebbe,0xbce6ff,0xc5d2b1,0xe6f3ff],
+ care:[0xfff6e2,0xedfffb,0xd9d1c7,0xc1eafa]
+}
+const themes={clinic:'care',science_lab:'care',art_room:'reading',music_room:'reading',auditorium:'reading',studyroom:'reading',computer_lab:'studio',broadcast_room:'studio',vending_room:'studio',sports_courts:'outside'}
+function texture(T,mask){
+ const n=64,bytes=new Uint8Array(n*n*4)
+ for(let i=0;i<n*n;i++){
+  const x=Math.abs(2*(i%n)/(n-1)-1),y=Math.abs(2*Math.floor(i/n)/(n-1)-1)
+  const value=mask?255:Math.round(255-15*(x**7+y**7)-6*(x*x+y*y))
+  const r=Math.min(1,(x**4+y**4)**.25)
+  const t=Math.max(0,Math.min(1,(1-r)*2.2))
+  bytes.set([value,value,value,mask?Math.round(255*t*t*(3-2*t)):255],i*4)
+ }
+ const map=new T.DataTexture(bytes,n,n,T.RGBAFormat)
+ map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return map
+}
+// 단위 상자를 공유한다. 외곽과 중심은 그대로 두고 빛이 반사되는 모서리만 둥글린다.
+function edgeBox(T){
+ const shape=new T.BoxGeometry(1,1,1,3,3,3),v=shape.attributes.position,n=shape.attributes.normal
+ const p=new T.Vector3(),q=new T.Vector3(),r=.014
+ for(let i=0;i<v.count;i++){
+  p.fromBufferAttribute(v,i)
+  for(const axis of ['x','y','z'])if(Math.abs(p[axis])<.49)p[axis]=Math.sign(p[axis])*(.5-r)
+  q.copy(p).clampScalar(r-.5,.5-r)
+  p.sub(q).normalize()
+  n.setXYZ(i,p.x,p.y,p.z)
+  q.addScaledVector(p,r)
+  v.setXYZ(i,q.x,q.y,q.z)
+ }
+ shape.userData.rounded=true
+ return shape
+}
+function setup(T,scene,id,meta,data){
+ const [key,sky,ground,fill]=palettes[themes[id]||'daylight']
+ const out=id==='sports_courts'
+ const main=new T.DirectionalLight(key,out?2.36:1.88)
+ const rim=new T.DirectionalLight(fill,out?.37:.55)
+ main.position.set(4,-5,8);rim.position.set(-5,4,2.8)
+ scene.add(main,rim,new T.HemisphereLight(sky,ground,out?1.58:1.72))
+ const matte=texture(T,false),soft=texture(T,true),rounded=edgeBox(T)
+ const surface=new T.MeshStandardMaterial({map:matte,roughness:.76})
+ const mat=new T.MeshBasicMaterial({color:out?0x1d3649:0x263041,map:soft,transparent:true,depthWrite:false,opacity:out?.30:.215,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ const plane=new T.PlaneGeometry(1,1)
+ const size=(data[1]?.length||0)+(data[2]?.length||0)
+ const footprints=new T.InstancedMesh(plane,mat,Math.max(1,size))
+ footprints.count=0;footprints.frustumCulled=false;footprints.renderOrder=-2
+ footprints.name='바닥 접촉 그림자';scene.add(footprints)
+ const m=new T.Object3D(),profile=data[3]?.auditorium
+ const floor=profile&&g.AuditoriumStage?.surface(profile)
+ const W=meta.width,D=meta.depth
+ function shadows(walls){
+  let i=0
+  for(const [l,r,b,t,h,node] of walls){
+   const w=r-l,d=t-b,x=(r+l)/2,y=(b+t)/2
+   if(i>=size||w<.055||d<.055||w*d>12||x<=0||x>=W||y<=0||y>=D||h<.11||Math.max(w,d)>7)continue
+   const base=floor?.floor(x,y)??0
+   if(h<=base+.08||node!==undefined&&h>base+1.4)continue
+   const pad=Math.min(.45,.08+.12*(h-base))
+   m.scale.set(w*1.12+pad,d*1.12+pad,1)
+   m.position.set(x-pad*.065,y+pad*.075,base+.009)
+   m.rotation.x=floor?.tilt(y)||0
+   m.updateMatrix()
+   footprints.setMatrixAt(i++,m.matrix)
+  }
+  footprints.count=i;footprints.instanceMatrix.needsUpdate=true
+ }
+ let remaining=1450
+ return {surface,shadows,shape(geo,k,count,name){
+  if(k!==0||name==='shell'||name==='cut'||name.startsWith('av-floor')||count>remaining||count>840)return geo
+  remaining-=count
+  return rounded
+ },dispose(){
+  footprints.dispose();plane.dispose();mat.dispose();rounded.dispose();surface.dispose();soft.dispose();matte.dispose()
+ }}
+}
+g.CampusVisuals={setup}
+})(typeof window==='undefined'?globalThis:window)
+
+
+</script>
 <script data-module="features/core.js">
 (function(g){
 'use strict';
@@ -93,6 +182,106 @@ function attach(ctx){
 }
 g.RoomFeatures={register,attach};
 })(window);
+
+</script><script data-module="features/clinic.js">
+// 보건실 원본의 물품 보관 침대는 비워 두지 않는다. 통로에서 빈 매트만 선택한다.
+;(function(g){
+'use strict'
+const mats=[null,{y:4.10,side:-1},{y:5.36,side:1},{y:7.40,side:-1}]
+const lying=(root,number,now)=>{
+ const mat=mats[number]
+ if(!mat)return
+ root.userData.bed9=number
+ root.position.set(6.96,mat.y,.962+.006*Math.sin(now*.0026))
+ // 캐릭터의 앞(+Y)이 천장, 머리(+Z)가 베개(+X)를 향한다.
+ root.rotation.set(Math.PI/2,0,Math.PI/2,'ZXY')
+}
+function stand(root,face){
+ if(!root.userData.bed9)return
+ delete root.userData.bed9
+ root.rotation.set(0,0,face,'XYZ')
+}
+g.RoomFeatures.register(c=>c.id==='clinic',(c,ui)=>{
+ let bed=0,lock=null,pending=false,generation=0,last=''
+ // 세 휴식 침대의 발끝에 접어 둔 담요. 도형 여섯 개를 한 번에 그린다.
+ const T=c.T,linen=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.93}),6)
+ const m=new T.Object3D()
+ for(let k=1;k<=3;k++){
+  m.position.set(6.52,mats[k].y,.677)
+  m.scale.set(.46,.94,.038);m.updateMatrix()
+  linen.setMatrixAt(2*k-2,m.matrix);linen.setColorAt(2*k-2,new T.Color(0x8ec9bc))
+  m.position.set(6.64,mats[k].y,.699)
+  m.scale.set(.052,.94,.009);m.updateMatrix()
+  linen.setMatrixAt(2*k-1,m.matrix);linen.setColorAt(2*k-1,new T.Color(0xf7efcf))
+ }
+ linen.name='휴식용 침대 담요';c.group.add(linen)
+ const button=ui.add('KeyF','F · 눕기',toggle)
+ const number=()=>{
+  const {x,y}=c.state
+  if(x<6.31||x>8.12)return 0
+  const k=mats.findIndex(m=>m&&(y-m.y)*m.side>=.45&&(y-m.y)*m.side<=1.04)
+  return k>0?k:0
+ }
+ function refresh(){
+  const k=number()
+  const note=bed?bed+'번 침대에서 쉬는 중 · 다시 누르면 일어나요.':pending?'빈 침대인지 확인 중…':
+   k?k+'번 침대 옆이에요. 빈손으로 누워 보세요.':
+   c.state.x>6.2&&c.state.y>2.4&&c.state.y<3.12?'이쪽은 물품 보관용이에요. 맞은편 침대를 이용해요.':'휴게실 안쪽에서 빈 침대 옆으로 가세요.'
+  if(last!==note){
+   last=note;ui.help.textContent=note
+   button.textContent=bed?'F · 일어나기':pending?'확인 중…':'F · 눕기'
+   button.disabled=pending
+  }
+ }
+ function wake(){
+  generation++;pending=false
+  if(bed){
+   bed=0;c.standBeside();stand(c.hero,-c.state.face);c.hero.position.set(c.state.x,c.state.y,c.state.z)
+   c.tell('침대 옆으로 돌아왔어요.')
+  }
+  refresh()
+ }
+ async function toggle(){
+  if(c.mission.blocked||pending)return
+  if(bed){wake();return}
+  const k=number(),s=c.state
+  if(!k)return c.tell('휴게실 통로에서 빈 침대 옆으로 이동하세요.')
+  if(s.held||s.seat||s.v||Math.abs(s.z)>.08||c.handPending())return c.tell('물건을 내려놓고 침대 옆 바닥에서 시도하세요.')
+  if(c.items.some(([i])=>{
+   const p=c.groups[i].position
+   return !c.busyItem(i)&&p.x>6.27&&Math.abs(p.y-mats[k].y)<.54&&p.z>.4
+  }))return c.tell('침대 위의 물건을 먼저 치워 주세요.')
+  const token=++generation
+  if(lock){
+   pending=true;refresh()
+   const ok=await lock(k)
+   if(generation!==token)return
+   pending=false
+   if(!ok){refresh();return c.tell('이미 사용 중이거나 침대 공유에 연결할 수 없어요.')}
+  }
+  bed=k;c.view(2);lying(c.hero,bed,performance.now());c.tell('F · 일어나기');refresh()
+ }
+ g.ClinicBeds={lying,stand,connect(fn){wake();lock=fn}}
+ return {
+  reset:wake, busy:()=>!!bed||pending, resting:()=>!!bed,
+  key(code){if(code==='Escape'&&bed){wake();return true}return false},
+  update:refresh,
+  restPose(now,cam){
+   if(!bed)return
+   lying(c.hero,bed,now)
+   if(c.state.mode===1){
+    c.hero.visible=false
+    cam.position.set(7.46,mats[bed].y,1.22);cam.lookAt(6.6,mats[bed].y,1.82)
+   }else if(c.state.mode===2){
+    c.hero.visible=true
+    const m=mats[bed]
+    cam.position.set(6.36,m.y+m.side*.32,2.27);cam.lookAt(7.45,m.y,.94)
+   }
+  }
+ }
+})
+})(window)
+
 
 </script><script data-module="features/gymnasium.js">
 // 구산고 체육관. 원본 도형과 공의 단위는 m, 시간은 초, 위쪽은 +Z.
@@ -665,7 +854,7 @@ const dark=new T.MeshBasicMaterial({color:0x656963});
 for(const l of lamps)if(l.bulb)l.bulb.traverse(m=>{if(m.isMesh){const old=m.material;const glow=l.kind==='shared'?old.clone():null;if(glow){glow.emissive?.setHex(0xffd493);glow.emissiveIntensity=.34}l.mats.push({m,old,glow})}});
 function showLamp(l){for(const {m,old,glow} of l.mats)m.material=l.kind==='shared'?(l.on?glow:old):(l.on?lit:dark)}
 lamps.forEach(showLamp);
-const pool=lamps.map(l=>{const p=new T.PointLight(0xffd99b,0,l.kind==='shared'?2.4:1.6,2);p.position.set(...l.position);c.scene.add(p);return p});
+const pool=lamps.map(l=>{const p=new T.PointLight(0xffd99b,0,l.kind==='shared'?2.4:1.6,2);p.visible=false;p.position.set(...l.position);c.scene.add(p);return p});
 const fans=(fd.fans||[]).map(f=>({...f,initial:f.on,g:c.groups[f.node]})).filter(f=>f.g);
 const doors=(fd.doors||[]).map(d=>({...d,opened:true,g:c.groups[d.node]})).filter(d=>d.g);
 const books=new Map();
@@ -721,7 +910,7 @@ function fan(){const f=ui.nearest(fans,a=>c.position(a.node),1.7);if(!f)return c
 function door(){const d=ui.nearest(doors,a=>c.position(a.node),2.2);if(!d)return c.tell('미닫이문에 가까이 가세요');d.opened=!d.opened;window.GusanSocial?.publish("door"+doors.indexOf(d),d.opened);c.tell(d.opened?'문 열기':'문 닫기')}
 lamps.forEach((l,i)=>window.GusanSocial?.bind("lamp"+i,v=>{
  const changed=l.on!==v;l.on=v;showLamp(l)
- pool[i].intensity=v?(l.kind==='shared'?2.1:1.5):0
+ pool[i].visible=v;pool[i].intensity=v?(l.kind==='shared'?2.1:1.5):0
  if(changed&&window.GusanSocial?.ready())c.tell('책상 조명 '+(i+1)+' · '+(v?'켜짐':'꺼짐'))
 },false));
 fans.forEach((f,i)=>window.GusanSocial?.bind("fan"+i,v=>{f.on=v},f.initial));
@@ -732,14 +921,14 @@ ui.help.textContent='F 책상 의자에 앉기 → L 해당 책상 조명 · G �
 return {key(code){if(!panel.hidden&&code==='Escape'){closeBook();return true}return false},
 update(dt){
  const s=c.state;sit.textContent=s.seat?'F 일어나기':'F 앉기';const target=seatedLamp();c.mission?.study(target?.on?lamps.indexOf(target):-1,dt);lampButton.textContent=target?'L '+(target.on?'조명 끄기':'조명 켜기'):'L 조명 (앉아서)';
- pool.forEach((p,i)=>{p.intensity=lamps[i].on?(lamps[i].kind==='shared'?2.1:1.5):0});
+ pool.forEach((p,i)=>{p.visible=!!lamps[i].on;p.intensity=lamps[i].on?(lamps[i].kind==='shared'?2.1:1.5):0});
  fans.forEach((f,i)=>{
   if(window.GusanSocial?.ready())f.g.rotation.y=window.GusanSocial.phase('fan'+i,12,f.on,0)
   else if(f.on)f.g.rotation.y+=dt*12
  });
  for(const d of doors){const target=new T.Vector3(...(d.opened?d.open:d.closed));const delta=target.sub(d.g.position);const dist=delta.length();if(dist>.001)d.g.position.add(delta.multiplyScalar(Math.min(1,1.65*dt/dist)))}
  if(panel.hidden&&activeNote!==null)activeNote=null;
-},reset(){closeBook();for(const p of pool)p.intensity=0;for(const l of lamps){l.on=l.initial;showLamp(l)}for(const f of fans){f.on=f.initial;f.g.rotation.y=0}for(const d of doors){d.opened=true;d.g.position.set(...d.open)}for(const g of books.values())g.visible=false}};
+},reset(){closeBook();for(const p of pool){p.intensity=0;p.visible=false}for(const l of lamps){l.on=l.initial;showLamp(l)}for(const f of fans){f.on=f.initial;f.g.rotation.y=0}for(const d of doors){d.opened=true;d.g.position.set(...d.open)}for(const g of books.values())g.visible=false}};
 });
 })(window);
 
@@ -1415,6 +1604,8 @@ RoomFeatures.register(c=>c.id==='vending_room',(c,ui)=>{
 </script><script data-module="cafeteria.js">
 RoomFeatures.register(c=>c.id==='cafeteria',(c,ui)=>{
  const {T,groups,items,nodes,tell}=c
+ const meal=ui.add(null,'오늘의 식단 보기 →',()=>window.Campus?.schoolAt('meals'))
+ meal.id='cafeteria9'
  const [points,slot]=[[[1.975000023841858, 4.073684215545654, 2.484999895095825], [1.975000023841858, 10.184210777282715, 2.484999895095825], [1.975000023841858, 16.294736862182617, 2.484999895095825], [1.975000023841858, 22.405263900756836, 2.484999895095825], [1.975000023841858, 28.515789031982422, 2.484999895095825], [1.975000023841858, 34.62631607055664, 2.484999895095825], [5.925000190734863, 4.073684215545654, 2.484999895095825], [5.925000190734863, 10.184210777282715, 2.484999895095825], [5.925000190734863, 16.294736862182617, 2.484999895095825], [5.925000190734863, 22.405263900756836, 2.484999895095825], [5.925000190734863, 28.515789031982422, 2.484999895095825], [5.925000190734863, 34.62631607055664, 2.484999895095825], [9.875, 4.073684215545654, 2.484999895095825], [9.875, 10.184210777282715, 2.484999895095825], [9.875, 16.294736862182617, 2.484999895095825], [9.875, 22.405263900756836, 2.484999895095825], [9.875, 28.515789031982422, 2.484999895095825], [9.875, 34.62631607055664, 2.484999895095825], [13.824999809265137, 4.073684215545654, 2.484999895095825], [13.824999809265137, 10.184210777282715, 2.484999895095825], [13.824999809265137, 16.294736862182617, 2.484999895095825], [13.824999809265137, 22.405263900756836, 2.484999895095825], [13.824999809265137, 28.515789031982422, 2.484999895095825], [13.824999809265137, 34.62631607055664, 2.484999895095825]], [0.572, 33.1, 0.69]]
  const fans=points.map(p=>{
   const fan=new T.Group()
@@ -2690,7 +2881,7 @@ function frame(camera){
   const rank=window.Passport?.titles?.[peer.rank]
   if(!a.code&&!rank)continue
   if(!a.root?.position||!camera||window.GusanSocial?.showing(a.slot))continue
-  const p=peer.anchor8??=a.root.position.clone();p.copy(a.root.position);p.z+=1.52;p.project(camera)
+  const p=peer.anchor8??=a.root.position.clone();p.copy(a.root.position);p.z+=a.root.userData?.bed9?.45:1.52;p.project(camera)
   if(Math.abs(p.z)>1||Math.abs(p.x)>1||Math.abs(p.y)>1)continue
   let e=badges.get(a.slot)
   if(!e){
@@ -2698,7 +2889,7 @@ function frame(camera){
    Object.assign(e.style,{position:'fixed',zIndex:21,pointerEvents:'none',background:'#102c3ee6',color:'#d2fff1',padding:'4px 8px',borderRadius:'8px',font:'bold 12px system-ui',whiteSpace:'nowrap',transform:'translate(-50%,0)'})
    document.body.append(e);badges.set(a.slot,e)
   }
-  let name=labels[a.code]
+  let name=a.root.userData?.bed9?'휴식 중':labels[a.code]
   if(a.n&&['pc','type','calc','practice','post','timer'].includes(a.code))name=(a.n===37?'교사용':'PC '+a.n)+' · '+name
   if(rank)name=rank+(name?' · '+name:'')
   if(e.textContent!==name)e.textContent=name
@@ -2885,7 +3076,7 @@ function start(c,restricted){
   for(const k of bubbles.keys())if(!allowed||!latest[k])remove(k)
   if(!allowed)return
   for(const [k,v] of Object.entries(latest)){
-   if(!/^s[0-7]$/.test(k)||!v||typeof v.u!=='string'||!Number.isFinite(v.t)||v.t<=current-life||v.t>current+2000||check(v.m)){remove(k);continue}
+   if(!/^s[0-9]$/.test(k)||!v||typeof v.u!=='string'||!Number.isFinite(v.t)||v.t<=current-life||v.t>current+2000||check(v.m)){remove(k);continue}
    let b=bubbles.get(k)
    if(!b){
     const el=make('div',document.body,'say-bubble'+(k===slot?' self':''))
@@ -2900,7 +3091,7 @@ function start(c,restricted){
       try{
        await D.set(D.ref(db,'reports8/'+id+'/c'+channel+'/'+slot+'/'+k),{m,u,t:D.serverTimestamp(),sent:t})
        feedback('학생회에 신고했어요.',true)
-      }catch{feedback('이미 신고했거나 말풍선이 만료됐어요. V8 규칙도 확인해 주세요.',true)}
+      }catch{feedback('이미 신고했거나 말풍선이 만료됐어요. V9 규칙도 확인해 주세요.',true)}
      }
      el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();el.click()}}
     }
@@ -2921,7 +3112,7 @@ function start(c,restricted){
  }
  function fail(){
   if(!active)return
-  error='채팅 연결 실패 · V8 규칙 확인'
+  error='채팅 연결 실패 · V9 규칙 확인'
   latest={};refresh();reconcile()
  }
  function followKeyboard(){
@@ -3014,7 +3205,7 @@ function start(c,restricted){
     const point=b.point.copy(root.position),head=b.head
     if(head){
      head.getWorldPosition(point)
-     point.z+=root.userData?.avatar==='usagi'?.91:.62
+     point.z+=root.userData?.bed9?.36:root.userData?.avatar==='usagi'?.91:.62
     }else point.z+=1.5
     point.project(camera)
     const inView=[point.x,point.y,point.z].every(a=>Number.isFinite(a)&&Math.abs(a)<=1)
@@ -3248,6 +3439,7 @@ window.gusanMulti=function({T,scene,id,person,hero,hasPhone}){
  Object.assign(btn.style,{position:'fixed',left:'8px',top:'45%',padding:'9px',borderRadius:'16px',background:'#154455',color:'white',fontSize:'12px',zIndex:20})
  document.body.append(btn)
  // 교실에서만 기존 동작 번호의 상위 범위로 각자 손에 든 휴대폰을 표시한다.
+ const CAPACITY=10
  const PHONE=50000000,RANK=5000000
  const requested=Number(new URLSearchParams(location.search).get('channel'))
  const invite=Number.isInteger(requested)&&requested>=1&&requested<=13?requested:0
@@ -3255,9 +3447,9 @@ window.gusanMulti=function({T,scene,id,person,hero,hasPhone}){
  const gesture=v=>v.g%RANK
  const peers=new Map()
  let pending=false,active=false,ready=false,owner='',DB,db,me,auth,modules,epoch=0,stops=[],timer,offset=0,sent=0,check=0,seq=0,was=false,pose
- let previous=null
+ let previous=null,reserving=false
  let channel=0,slot='',resume=true
- function title(){btn.textContent=pending?'배정 중 · 취소':active?channel+'번 방 · '+(1+peers.size)+'/8명 · 나가기':'멀티 재입장'}
+ function title(){btn.textContent=pending?'배정 중 · 취소':active?channel+'번 방 · '+(1+peers.size)+'/'+CAPACITY+'명 · 나가기':'멀티 재입장'}
  title()
  function drop(k){
   const r=peers.get(k);if(!r)return
@@ -3267,7 +3459,9 @@ window.gusanMulti=function({T,scene,id,person,hero,hasPhone}){
   r.actor.dispose?.(trash);trash.forEach(o=>o.dispose?.());title()
  }
  function leave(){
-  window.GusanSocial?.leave();
+  window.ClinicBeds?.connect(null)
+  window.GusanSocial?.leave()
+  reserving=false;previous=pose=null;sent=check=0
   epoch++;active=pending=ready=false;clearTimeout(timer)
   stops.splice(0).forEach(f=>f())
   const leftAt=epoch
@@ -3283,13 +3477,13 @@ window.gusanMulti=function({T,scene,id,person,hero,hasPhone}){
   alert('멀티 연결 실패 · '+reason.slice(0,135)+'\n혼자 탐방할 수 있어요. 잠시 후 멀티 재입장을 눌러 주세요.')
  }
  function change(s){
-  if(!active||s.key===slot)return
+  if(!active||s.key===slot||!/^s[0-9]$/.test(s.key))return
   const v=s.val(),p=Friends.find(v?.a)
-  if(!p||![v.x,v.y,v.z,v.r,v.t].every(Number.isFinite)||Date.now()+offset-v.t>30000)return drop(s.key)
-  if(peers.get(s.key)?.p!==p)drop(s.key)
+  if(!v||!p||![v.x,v.y,v.z,v.r,v.t].every(Number.isFinite)||Date.now()+offset-v.t>30000)return drop(s.key)
+  if(peers.get(s.key)?.p!==p||peers.get(s.key)?.v?.u!==v.u)drop(s.key)
   let r=peers.get(s.key)
   if(!r){
-   if(peers.size>=7)return
+   if(peers.size>=CAPACITY-1)return
    const g=Array.from({length:7},()=>new T.Group()),root=g[0]
    root.scale.setScalar(.82)
    const actor=TourActors.create(T,g,0,p,makeSchoolMascot)
@@ -3299,12 +3493,28 @@ window.gusanMulti=function({T,scene,id,person,hero,hasPhone}){
   if(r.v&&gesture(v)!==gesture(r.v))r.actor.play()
   r.rank=Math.floor((v.g%PHONE)/RANK);r.v=v
  }
+ // 침대 번호도 본인 위치와 같은 슬롯에 저장해 퇴장 시 함께 반환한다.
+ async function reserveBed(number){
+  if(!active||!ready||!me||reserving||id!=='clinic')return false
+  if([...peers.values()].some(p=>p.v.b===number&&Date.now()+offset-p.v.t<=30000))return false
+  const n=epoch
+  reserving=true
+  const {x,y,z}=hero.position
+  const packet={x,y,z,r:0,s:false,a:person.id,g:poseCode(),b:number}
+  try{
+   await DB.set(me,{...packet,u:owner,t:DB.serverTimestamp()})
+   if(epoch!==n)return false
+   previous=packet
+   return true
+  }catch{return false}
+  finally{if(epoch===n)reserving=false}
+ }
  function send(now,force=false){
-  if(!active||!ready||!pose||!me)return
-  const urgent=previous&&(previous.s!==pose.s||previous.g!==pose.g)
+  if(!active||!ready||!pose||!me||reserving)return
+  const urgent=previous&&(previous.s!==pose.s||previous.g!==pose.g||previous.b!==pose.b)
   if(!force&&now-check<(urgent?45:95))return
   check=now
-  if(!force&&previous&&now-sent<8000&&['x','y','z','r','g','s'].every(k=>pose[k]===previous[k]))return
+  if(!force&&previous&&now-sent<8000&&['x','y','z','r','g','s','b'].every(k=>pose[k]===previous[k]))return
   previous=pose;sent=now
   const n=epoch
   DB.set(me,{...pose,u:owner,t:DB.serverTimestamp()}).catch(e=>{if(epoch===n)fail(e)})
@@ -3335,19 +3545,29 @@ window.gusanMulti=function({T,scene,id,person,hero,hasPhone}){
     if(s.val())seen=true
     else if(seen){leave();resume=true;if(!document.hidden)setTimeout(()=>{if(resume&&!pending&&!active&&!document.hidden)join()},2000)}
    }))
-   for(let ch=invite||1;ch<=(invite||13)&&n===epoch;ch++){
+   // 휴대폰에서 초대 코드를 전송하고 돌아온 뒤에도 같은 방에 복귀한다.
+   const targetChannel=invite||channel
+   for(let ch=targetChannel||1;ch<=(targetChannel||13)&&n===epoch;ch++){
     const base=D.ref(db,'tour2/'+id+'/c'+ch)
     const data=(await D.get(base)).val()||{}
     if(n!==epoch)return
-    const free=Array.from({length:8},(_,i)=>'s'+i).filter(k=>!data[k]||data[k].t<Date.now()+offset-30000)
+    const free=Array.from({length:CAPACITY},(_,i)=>'s'+i).filter(k=>!data[k]||data[k].t<Date.now()+offset-30000)
     while(free.length&&n===epoch){
-     const k=free.splice(Math.floor(Math.random()*free.length),1)[0]
+     const k=free.shift()
      const target=D.child(base,k)
-     const result=await D.runTransaction(target,old=>{
+     let result
+     try{result=await D.runTransaction(target,old=>{
       if(n!==epoch||old&&old.t>=Date.now()+offset-30000)return
       const {x,y,z}=hero.position
       return {x,y,z,r:0,s:false,g:poseCode(),a:person.id,u:owner,t:D.serverTimestamp()}
-     },{applyLocally:false})
+     },{applyLocally:false})}catch(error){
+      // 이미 다른 학생이 차지한 자리인 경우만 다음 빈자리로 넘어간다.
+      if(n!==epoch)return
+      if(!/permission[ _-]?denied/i.test(String(error.code||error.message)))throw error
+      const other=(await D.get(target)).val()
+      if(other?.u&&other.u!==owner&&other.t>=Date.now()+offset-30000)continue
+      throw error
+     }
      if(!result.committed)continue
      if(n!==epoch){D.remove(target).catch(()=>{});return}
      me=target;slot=k;channel=ch
@@ -3355,15 +3575,16 @@ window.gusanMulti=function({T,scene,id,person,hero,hasPhone}){
      if(n!==epoch)return
      clearTimeout(timer);active=ready=true;pending=false;title()
      stops.push(D.onChildAdded(base,change,guard),D.onChildChanged(base,change,guard),D.onChildRemoved(base,s=>drop(s.key),guard))
+     window.ClinicBeds?.connect(reserveBed)
      send(performance.now(),true)
      window.GusanSocial?.join({D,db,id,channel:ch,slot:k,owner,hero,peers,T,offset:()=>offset});
      return
     }
    }
-   guard(Error(invite?'초대받은 방이 가득 찼어요.':'모든 방이 가득 찼어요.'))
+   guard(Error(targetChannel?'선택한 방이 가득 찼어요. 정원은 10명이에요.':'모든 방이 가득 찼어요.'))
   }catch(e){guard(e)}
  }
- btn.onclick=()=>{btn.blur();resume=!(active||pending);join()}
+ btn.onclick=()=>{btn.blur();if(active&&!invite)channel=0;resume=!(active||pending);join()}
  window.addEventListener('pagehide',leave)
  function restore(){if(!document.hidden&&resume&&!active&&!pending)join()}
  window.addEventListener('pageshow',restore)
@@ -3377,10 +3598,17 @@ window.gusanMulti=function({T,scene,id,person,hero,hasPhone}){
   const {x,y,z}=inner||hero.position
   const heading=inner?-inner.face:hero.rotation.z
   pose={x:round(x),y:round(y),z:round(z),r:round(Math.atan2(Math.sin(heading),Math.cos(heading))),a:person.id,s:inner?!!inner.seat:!!seat,g:poseCode()}
+  if(id==='clinic'&&hero.userData.bed9)pose.b=hero.userData.bed9
   send(now)
   const f=1-Math.exp(-18*dt)
   for(const [k,{root,g,actor,v}] of peers){
    if(Date.now()+offset-v.t>30000){drop(k);continue}
+   if(id==='clinic'&&v.b&&window.ClinicBeds){
+    for(let i=1;i<7;i++)g[i].rotation.x=0
+    actor.update(now,false,false,0,1,null,false);window.ClinicBeds.lying(root,v.b,now)
+    continue
+   }
+   if(root.userData.bed9){window.ClinicBeds?.stand(root,v.r);root.position.set(v.x,v.y,v.z)}
    const b=root.position,d=Math.hypot(v.x-b.x,v.y-b.y),u=d>3?1:window.GusanSocial?.heldBy(k)?1-Math.exp(-23*dt):f
    for(const a of ['x','y','z'])b[a]+=(v[a]-b[a])*u
    const delta=v.r-root.rotation.z
@@ -3525,6 +3753,41 @@ html[data-controls=touch] #tour-goal button{min-height:36px}
  #campus8::backdrop{background:white}
 }
 .say-bubble[role=button]{pointer-events:auto;cursor:pointer;touch-action:manipulation}.say-bubble[role=button]:focus-visible{outline:3px solid #f6b455}
+
+/* 캠퍼스 퀘스트 · 공통 보조 화면과 방 안 조작 */
+#campus8 .code9{font-size:clamp(21px,5vw,30px);font-weight:850;letter-spacing:.085em;text-align:center;background:#e4f4e9;padding:14px 6px;line-height:1.4;color:#054d42;text-transform:uppercase;font-variant-numeric:tabular-nums}
+#campus8 .sources9{gap:5px}
+#campus8 .sources9 button{font-size:13px;padding:7px 10px;min-height:38px}
+#campus8 .top8{border-bottom:1px solid #c5dacf}
+#campus8 .c8cert{border-radius:0;background:linear-gradient(135deg,#f3f8ee,#fffaf0);outline:1px solid #207262;outline-offset:-14px}
+#bar8 button.invite9,#room-tools #cafeteria9{background:#ffdd84;color:#223f3a;font-weight:800}
+#room-tools #cafeteria9{width:100%;max-width:100%;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#room-tools .tool-buttons{min-width:0}
+#bar8 button,#tour-goal button,nav button,#room-tools button{transition:background-color .14s}
+#tour-goal{background:#122f36f5;box-shadow:0 6px 18px #142f3b27}
+#tour-goal>button:first-child{background:#10695c;color:#f5fff7;letter-spacing:-.02em}
+#tour-goal .range:not(:empty){color:#ffdf86}
+#tour-door{background:#fffdf5}
+#tour-door h2{color:#164343;letter-spacing:-.045em}
+#tour-door button{font-weight:750;background:#096f61}
+#room-tools button,#extra button{background:#294954}
+#room-tools button.on,#extra button.on{background:#8bf1cd;color:#12313c}
+html[data-controls=touch] #bar8 button{min-height:33px;padding:5px 7px}
+@media(max-width:400px){
+ html[data-controls=touch] #bar8 button{padding-inline:5px}
+ html[data-controls=touch] #area{max-width:15vw}
+}
+@media(max-height:530px) and (min-width:540px) and (max-width:680px){
+ html[data-controls=touch] header #bar8 button{padding-inline:4px}
+ html[data-controls=touch] nav button{padding-inline:3px}
+}
+@media(max-width:480px){
+ #campus8{padding:13px}
+ #campus8 .top8 button{font-size:12px;padding:6px 9px}
+ #campus8 .sources9 button{font-size:12px;padding:6px 7px;min-height:35px}
+ #campus8 .top8{gap:4px}
+}
+#campus8 a.lunchJump9{background:#e5f3ed;border-radius:12px;padding:10px 13px;color:#09594a;display:inline-flex;font-weight:800;text-decoration:none}
 
 </style>
 <style id="mobile-fit-83">
@@ -3746,6 +4009,113 @@ let attempt=0,rooms={},room='',avatar,multi,dialog,main,tab='',selected='all',fe
 const dest=id=>'play.html?room='+encodeURIComponent(id)+'&avatar='+encodeURIComponent(avatar())+(multi()?'&multi=1':'')
 const labels={"clinic": "보건실", "classroom": "교실", "art_room": "미술실", "auditorium": "시청각실", "broadcast_room": "방송실", "cafeteria": "급식실", "computer_lab": "컴퓨터실", "gymnasium": "체육관", "music_room": "음악실", "science_lab": "과학실", "shoe_lockers": "신발장", "sports_courts": "풋살장 · 휴식공간 · 농구장", "studyroom": "자습실", "tech_lab": "기술·가정실", "vending_room": "자판기 공간"}
 const label=id=>rooms[id]?.name||labels[id]||'전체'
+// 15개의 공간과 13개 채널에 고정된 공개 초대 번호. 끝자리는 입력 오류를 검출한다.
+const roomCodes=['clinic','classroom','art_room','auditorium','broadcast_room','cafeteria','computer_lab','gymnasium','music_room','science_lab','shoe_lockers','sports_courts','studyroom','tech_lab','vending_room']
+const two=n=>String(n).padStart(2,'0')
+function makeCode(id,ch){
+ const n=roomCodes.indexOf(id)+1
+ if(!n||!Number.isInteger(ch)||ch<1||ch>13)return ''
+ const digits=two(n)+two(ch)
+ const check=Array.from(digits).reduce((s,c,i)=>s+Number(c)*(i%2?3:1),0)%10
+ return 'GS-'+digits+'-'+check
+}
+function parseCode(text){
+ const raw=String(text||'').trim().toUpperCase().replace(/[-\s]/g,'').replace(/^GS/,'')
+ if(!/^\d{5}$/.test(raw))return null
+ const id=roomCodes[Number(raw.slice(0,2))-1],channel=Number(raw.slice(2,4)),code=makeCode(id,channel)
+ return code&&code.replace(/\D/g,'')===raw?{id,channel,code,name:label(id)}:null
+}
+g.TourInvite={make:makeCode,parse:parseCode}
+function invitePage(){
+ if(room){
+  const pane=group(main,label(room)+' · '+(net?net.channel+'번 방':'연결 대기'))
+  if(!net){el('p',pane,'멀티플레이 입장이 완료되면 이곳에서 친구를 초대할 수 있어요.');return}
+  const code=makeCode(room,net.channel)
+  const url=new URL('index.html',location.href)
+  url.searchParams.set('invite',code);url.hash='friends'
+  const codeBox=el('input',pane,'','code9')
+  codeBox.readOnly=true;codeBox.value=code;codeBox.setAttribute('aria-label','친구 초대 코드')
+  const note=el('p',pane,'같은 버전의 첫 화면에서 ‘초대 코드로 참여’를 누르고 위 번호를 입력하세요.')
+  const line=el('div',pane,'','c8line')
+  const out=el('input',pane);out.value=url.href;out.readOnly=true;out.setAttribute('aria-label','초대 주소')
+  const copy=async(input,txt)=>{
+   try{await g.navigator.clipboard.writeText(input.value);note.textContent=txt+' 복사했어요.'}
+   catch{input.focus();input.select?.();note.textContent='선택된 내용을 길게 눌러 복사하세요.'}
+  }
+  note.setAttribute('role','status')
+  btn(line,'코드 복사',()=>copy(codeBox,'코드를'))
+  btn(line,'링크 복사',()=>copy(out,'링크를'),'soft8')
+  if(typeof g.navigator?.share==='function')btn(line,'친구에게 공유',async()=>{
+   try{await g.navigator.share({title:'구산고 캠퍼스 퀘스트',text:label(room)+' '+net.channel+'번 방에서 만나자! 초대 코드 '+code,url:url.href})}
+   catch(e){if(e.name!=='AbortError')note.textContent='공유를 열지 못했어요. 코드나 링크를 직접 복사해 주세요.'}
+  })
+  el('small',pane,'정원 10명 · 공간과 방 번호를 가리키는 고정 코드예요. 비공개 방이나 자리 예약 기능은 없어요.')
+ }else{
+  const pane=group(main,'친구가 보내 준 코드를 입력하세요')
+  const input=el('input',pane,'','code9')
+  input.type='text';input.maxLength=18;input.placeholder='GS-0101-6';input.autocomplete='off'
+  input.setAttribute('aria-label','초대 코드');input.setAttribute('autocapitalize','characters')
+  const note=el('p',pane,'숫자 다섯 자리만 입력해도 돼요.')
+  note.setAttribute('role','status')
+  function preview(){
+   const v=parseCode(input.value)
+   note.textContent=v?v.name+' · '+v.channel+'번 방으로 초대받았어요.':'코드를 다시 확인해 주세요. 숫자는 다섯 자리예요.'
+   return v
+  }
+  const join=()=>{
+   const v=preview()
+   if(!v){input.focus();return}
+   const url=new URL('index.html',location.href)
+   url.searchParams.set('invite',v.code);url.hash='friends';location.href=url.href
+  }
+  input.oninput=()=>{if(input.value.replace(/\D/g,'').length>=5)preview();else note.textContent='숫자 다섯 자리만 입력해도 돼요.'}
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();join()}}
+  btn(pane,'캐릭터 선택하기 →',join)
+  el('p',pane,'한 방에 최대 10명이 함께해요. 가득 찬 방은 자리가 날 때까지 기다려 주세요.')
+ }
+}
+
+const dayLabel=()=>{const d=new Date(Date.now()+32400000);return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+('일월화수목금토'[d.getUTCDay()])+'요일'}
+let category='all'
+const rowsFor=key=>{
+ const src=feed?.date===day()?feed[key]:null,rows=src?.rows||src
+ return Array.isArray(rows)?rows:null
+}
+function daily(){
+ const meals=rowsFor('meals'),events=rowsFor('calendar'),posts=rowsFor('notice')
+ const lunch=meals?.find(v=>v.name==='중식')||meals?.[0]
+ const empty=loading?'불러오는 중…':'조회가 지연돼요. 학교 원문 보기 ↗'
+ const meal=lunch?lunch.items.map(s=>s.replace(/\s*\([\d. ,]+\)/g,'').trim()).filter(Boolean).join(' · '):meals?'오늘은 등록된 급식이 없어요.':empty
+ const ev=events?.[0],post=posts?.[0]
+ const live=[settings.notice,settings.event,...active(settings,'').map(v=>v.text)].filter(Boolean)[0]
+ const set=(id,txt)=>{const e=$(id);if(e&&e.textContent!==txt)e.textContent=txt}
+ set('today9',dayLabel())
+ set('meal9',meal);set('lunch9',lunch?.name||'급식')
+ set('agenda9',ev?ev.date.slice(4,6)+'.'+ev.date.slice(6)+'  '+ev.title:events?'앞으로 14일간 등록된 일정이 없어요.':empty)
+ set('post9',live||post?.title||(posts?'현재 등록된 공지가 없어요.':empty))
+ set('postLabel9',live?'학생회 알림':'학교 공지')
+ const p=P.progress()
+ set('rank9',p.title+'  ·  '+p.total+'/20')
+ set('mealTile9',lunch?'오늘의 '+lunch.name+' · '+meal:meal)
+ set('cafeteria9',lunch?'오늘의 '+lunch.name+'  ·  '+meal:'오늘의 식단 보기 →')
+}
+function catchUp(){
+ if(document.hidden)return
+ if(feed?.date!==day()){feed=null;daily()}
+ const visible=(!room||room==='cafeteria'||(tab==='school'&&dialog.open))
+ if(visible&&(!feed||Date.now()-feed.checked>=300000)&&Date.now()-attempt>=(feed?300000:60000))refresh()
+}
+function schoolAt(key){
+ category=key||'all';open('school')
+}
+function desk(){
+ const init=(id,fn)=>{if($(id))$(id).onclick=fn}
+ for(const [id,key] of [['todayMeals9','meals'],['todayEvents9','calendar'],['todayNews9','notice'],['schoolAll9','all'],['life9','all']])init(id,()=>schoolAt(key))
+ init('join9',()=>open('invite'))
+ daily()
+ if(!room||room==='cafeteria')refresh()
+}
+
 function controls(){
  const root=document.documentElement
  const val=P.get('gusan.controls')||'auto'
@@ -3771,14 +4141,8 @@ function showSettings(){
  input.oninput=()=>{P.set('gusan.look',input.value);api.sensitivity=+input.value;val.textContent=' '+input.value+'배'}
  el('small',s,'조작 설정은 이 브라우저에 저장돼요. 화면 품질은 동일해요.')
  if(room)el('p',s).id='fps8'
- if(net){
-  const invite=group(main,label(room)+' · '+net.channel+'번 방')
-  const url=new URL('play.html',location.href)
-  url.search=new URLSearchParams({room,multi:'1',channel:net.channel})
-  const out=el('input',invite);out.value=url.href;out.readOnly=true;out.setAttribute('aria-label','초대 주소')
-  const b=btn(invite,'같은 방 초대 링크 복사',async()=>{try{await navigator.clipboard.writeText(out.value);b.textContent='복사했어요'}catch{out.select();b.textContent='주소를 길게 눌러 복사하세요'}})
-  el('small',invite,'같은 공간과 방 번호로 들어와요. 최대 8명이 함께할 수 있어요.')
- }
+ if(room&&multi())btn(s,'친구 초대',()=>open('invite'))
+
 }
 const quiz=[
  ['교실에서 다른 활동을 하기 전에는?', ['휴대폰을 제출해요','선풍기부터 켜요'],0],
@@ -3854,6 +4218,7 @@ function refreshStaff(v){
 }
 function update(){
  if(!dialog)return
+ daily()
  if($('staff8'))notices($('staff8'))
  if($('bulletin8')){
   const text=[settings.notice,settings.event,settings.rooms7?.[room]?.notice,...active(settings,room,Date.now()+(net?.offset?.()||0)).map(a=>a.text)].filter(Boolean).join(' · ')
@@ -3879,7 +4244,7 @@ async function poll(){
 async function refresh(){
  if(loading)return
  if(feed?.date!==day()){feed=null;if(tab==='school'&&dialog.open)renderFeed()}
- attempt=Date.now();loading=true;error=false
+ attempt=Date.now();loading=true;error=false;daily()
  if($('sync8'))$('sync8').textContent='학교 소식을 확인하고 있어요…'
  try{
   const r=await fetch('/api/school',{cache:'no-store',signal:AbortSignal.timeout(8500)})
@@ -3888,7 +4253,7 @@ async function refresh(){
   if(!Number.isFinite(data.checked)||data.date!==day())throw Error()
   feed=data
  }catch{error=true;if(feed?.date!==day())feed=null}
- finally{loading=false;if(tab==='school'&&dialog.open)renderFeed()}
+ finally{loading=false;daily();if(tab==='school'&&dialog.open)renderFeed()}
 }
 function renderFeed(){
  const box=$('feed8')
@@ -3896,15 +4261,17 @@ function renderFeed(){
  box.replaceChildren()
  $('sync8').textContent=(error?'갱신 실패 · 원문을 확인하세요. ':'')+(feed?'조회 '+times(feed.checked)+' KST · 5분 간격 확인':loading?'조회 중…':'')
  for(const [key,[name,path]] of Object.entries(links)){
+  if(category!=='all'&&key!==category)continue
   const s=group(box,name),raw=feed?.[key],rows=raw?.rows||raw
   if(key==='meals'){
+   if(!room){const jump=link(s,'급식실 식판 미션으로 →',dest('cafeteria'));jump.className='lunchJump9'}
    const filter=el('select',s);filter.setAttribute('aria-label','알레르기 번호 강조')
    for(const [i,n] of ['알레르기 번호 강조',...allergens].entries())el('option',filter,i?i+'. '+n:n).value=i
    filter.value=chosen||'0'
    filter.onchange=()=>{chosen=filter.value;renderFeed();$('feed8').querySelector('select')?.focus()}
    el('small',s,'식단에 표기된 번호만 강조해요. 재료·변경 사항은 학교 원문에서 확인하세요.')
   }
-  if(!Array.isArray(rows))el('p',s,loading?'조회 중…':'자동 조회 불가')
+  if(!Array.isArray(rows))el('p',s,loading?'조회 중…':'연결이 지연되고 있어요. 아래 학교 원문에서 확인해 주세요.')
   else if(!rows.length)el('p',s,key==='meals'?'오늘 등록된 식단이 없어요.':'조회된 항목이 없어요.')
   else for(const v of rows){
    if(key==='meals'){
@@ -3915,9 +4282,14 @@ function renderFeed(){
   if(raw?.limited)el('small',s,'일부 항목만 표시합니다. 전체 내용은 원문을 확인하세요.')
   link(s,name+' 원문 ↗',origin+path)
  }
- for(const a of box.querySelectorAll('a')){a.target='_blank';a.rel='noopener noreferrer'}
+ for(const a of box.querySelectorAll('a'))if(a.className!=='lunchJump9'){a.target='_blank';a.rel='noopener noreferrer'}
 }
 function school(){
+ const tabs=el('div',main,'','c8line sources9')
+ for(const [k,name] of [['all','전체'],['meals','급식'],['calendar','일정'],['notice','공지'],['club','동아리'],['council','학생회']]){
+  const b=btn(tabs,name,()=>schoolAt(k),'soft8')
+  b.setAttribute('aria-pressed',String(category===k))
+ }
  const s=group(main,'학생회 소식')
  el('p',s).id='staff8';update()
  const line=el('div',main,'','c8line')
@@ -3935,6 +4307,7 @@ function open(which){
  for(const b of dialog.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab))
  if(which==='passport')passport()
  if(which==='school')school()
+ if(which==='invite')invitePage()
  if(which==='controls')showSettings()
  if(!dialog.open){g.dispatchEvent(new Event('blur'));dialog.showModal()}
  dialog.scrollTop=0
@@ -3944,7 +4317,7 @@ function home(){
  if(!bar)return
  bar.replaceChildren()
  el('strong',bar,p.title+'  ·  '+p.total+'/20')
- btn(bar,'탐방 여권',()=>open('passport'));btn(bar,'학교생활',()=>open('school'))
+ btn(bar,'탐방 여권',()=>open('passport'));btn(bar,'학교생활',()=>schoolAt('all'));btn(bar,'초대 코드',()=>open('invite'),'soft8')
  btn(bar,'조작 설정',()=>open('controls'),'soft8')
  const next=Object.keys(P.levels).find(k=>!P.stamped(k))
  if(next)link(bar,'다음 · '+label(next)+' →',dest(next))
@@ -3961,26 +4334,28 @@ function home(){
 function init(opt){
  if(!document.documentElement||dialog)return
  room=opt.room||'';avatar=opt.avatar;multi=opt.multi;rooms=opt.rooms||{}
- dialog=el('dialog',document.body);dialog.id='campus8';dialog.setAttribute('aria-label','구산고 탐방 안내')
+ dialog=el('dialog',document.body);dialog.id='campus8';dialog.setAttribute('aria-label','구산고 캠퍼스 퀘스트 안내')
  const nav=el('div',dialog,'','c8line top8')
- for(const [id,n] of [['passport','여권'],['school','학교생활'],['controls','조작']])btn(nav,n,()=>open(id),'soft8').dataset.tab=id
+ for(const [id,n] of [['passport','여권'],['school','학교생활'],['controls','조작']])btn(nav,n,()=>id==='school'?schoolAt('all'):open(id),'soft8').dataset.tab=id
  btn(nav,'닫기',()=>dialog.close())
  main=el('div',dialog)
  controls()
  const dock=room?$('bar8'):$('start8')
  if(dock){
   btn(dock,room?'여권':'탐방 여권',()=>open('passport'))
-  btn(dock,room?'소식':'학교생활',()=>open('school'))
+  btn(dock,room?'소식':'학교생활',()=>schoolAt('all'))
+  if(room&&multi())btn(dock,'초대',()=>open('invite'),'invite9')
   btn(dock,'조작',()=>open('controls'))
  }
  if(room){
   const b=btn($('tour-goal').children[1],'',()=>open('school'));b.id='bulletin8';b.hidden=true
  }
+ desk()
  g.addEventListener('resize',controls)
- g.addEventListener('pageshow',()=>{if(!room)home()})
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();if(tab==='school'&&dialog.open)refresh()}})
+ g.addEventListener('pageshow',()=>{if(!room){home();catchUp()}})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();catchUp()}})
  poll();setInterval(poll,60000)
- setInterval(()=>{if(!document.hidden){update();if(dialog.open&&tab==='school'&&(feed?.date!==day()||Date.now()-feed.checked>=300000)&&Date.now()-attempt>=300000)refresh()}},15000)
+ setInterval(()=>{if(!document.hidden){update();catchUp()}},15000)
 }
 let frames=0,lastSample=0
 function measure(now){
@@ -3988,11 +4363,11 @@ function measure(now){
  frames++
  if(now-lastSample<1000)return
  const stat=tab==='controls'&&dialog.open&&$('fps8')
- if(stat)stat.textContent='최근 화면 갱신  ·  '+Math.round(frames*1000/(now-lastSample))+' FPS'+(net?'   /   방 인원 '+(1+net.peers.size)+'/8':'')
+ if(stat)stat.textContent='최근 화면 갱신  ·  '+Math.round(frames*1000/(now-lastSample))+' FPS'+(net?'   /   방 인원 '+(1+net.peers.size)+'/10':'')
  frames=0;lastSample=now
 }
-const api=g.Campus={init,measure,active,codes,openPage:open,refreshStaff,home(v){if(!dialog)return;if(v)rooms=v;home()},
- connect(c){net=c},get open(){return !!dialog?.open},sensitivity:1,touch:false}
+const api=g.Campus={init,measure,active,codes,openPage:open,refreshStaff,home(v){if(!dialog)return;if(v)rooms=v;home();catchUp()},
+ schoolAt,connect(c){net=c;if(dialog?.open&&tab==='invite')open('invite')},get open(){return !!dialog?.open},sensitivity:1,touch:false}
 })(window)
 
 </script><script data-module="missions.js">
@@ -4290,7 +4665,8 @@ function resize(){
 onresize=markSize
 window.visualViewport?.addEventListener?.('resize',markSize)
 if(window.ResizeObserver)new window.ResizeObserver(markSize).observe(surface)
-let sun=new T.DirectionalLight(0xfff0da,1.75);sun.position.set(3,-5,8);scene.add(sun,new T.HemisphereLight(0xfffcfa,0xc5ccde,1.94))
+const visuals=window.CampusVisuals?.setup(T,scene,id,rooms[id],[nodes,fixed,items,featureData])
+if(!visuals){let sun=new T.DirectionalLight(0xfff0da,1.75);sun.position.set(3,-5,8);scene.add(sun,new T.HemisphereLight(0xfffcfa,0xc5ccde,1.94))}
 const groups=[],dummy=new T.Object3D(),shapes=[new T.BoxGeometry(),new T.SphereGeometry(.5,16,12)],mat=new T.MeshStandardMaterial({roughness:.84})
 for(let [name,parent,pos,h,parts,tilt] of nodes){
  let g=new T.Group();groups.push(g);(groups[parent]||scene).add(g);g.position.set(...pos);g.rotation.z=h*Math.PI/180
@@ -4302,7 +4678,7 @@ for(let [name,parent,pos,h,parts,tilt] of nodes){
  }
  shapes.forEach((geo,k)=>{
  let list=parts.filter(p=>p[7]===k);if(list.length>1){const unique=new Map();for(const p of list)unique.set(p.slice(0,6).join(","),p);list=[...unique.values()]}if(!list.length)return
- let mesh=new T.InstancedMesh(geo,mat,list.length)
+ let mesh=new T.InstancedMesh(visuals?.shape(geo,k,list.length,name)||geo,!k&&visuals?visuals.surface:mat,list.length)
  list.forEach(([x,y,z,w,d,h,c],j)=>{dummy.position.set(x,y,z);dummy.scale.set(w,d,h);dummy.updateMatrix();mesh.setMatrixAt(j,dummy.matrix);mesh.setColorAt(j,new T.Color('#'+c))});g.add(mesh)
  })
 }
@@ -4321,6 +4697,7 @@ $('moveName').textContent=person.action
 gesture.title=person.name+' · '+person.action+' (Z)'
 gesture.setAttribute('aria-label',gesture.title)
 function perform(){
+ if(id==='clinic'&&roomFeature?.busy?.())return
  if(restricted())return
  if(!$('book-panel').hidden)return
  if(mode===1)view(2)
@@ -4376,7 +4753,7 @@ $('toRooms').href=roomMenu
 $('other').href='play.html?room='+other+'&avatar='+person.id+multiFlag
 $('other').textContent=rooms[other].name+' 이동 ↗'
 $('extra').hidden=!cls
-document.title=rooms[id].name+' · 먼작귀와 함께하는 구산고 탐방'
+document.title=rooms[id].name+' · 구산고 캠퍼스 퀘스트'
 function small(){return cls&&held&&['Pen','Book','Tissue'].includes(nodes[held][0])}
 function sit(){
  if(restricted())return
@@ -4437,9 +4814,10 @@ function around(a,b){return grid.size?grid.get(Math.floor(a)*1024+Math.floor(b))
 function sync(){walls=fixed.slice();for(let [i,p,w,d,h] of items){
  roomFeature?.alignItem?.(groups[i],i===held||!!carried.get(i)?.attached)
  if(i!==held&&!carried.get(i)?.attached&&!roomFeature?.inFlight?.(i)){let {x:a,y:b,z:c}=groups[i].position;walls.push([a-w/2,a+w/2,b-d/2,b+d/2,c+h,i])}
-}spatial()}
+}visuals?.shadows(walls);spatial()}
 function reset(){
  if(social?.itemActive()){
+  if(id==='clinic')roomFeature?.reset?.()
   if(sharedHeld||claiming)return tell('물건을 내려놓고 다시 시도하세요')
   ;[x,y]=spawn;seat=null;v=face=yaw=0;z=roomFeature?.floor?.(x,y)??0
   actor.reset();view(2);sync();window.TourLive?.act('reset');return tell('내 위치를 초기화했어요')
@@ -4542,7 +4920,7 @@ social?.itemSetup({
  }
 })
 async function takeItem(i){
- if(restricted()||claiming||held||sharedHeld)return false
+ if(restricted()||claiming||held||sharedHeld||(id==='clinic'&&roomFeature?.busy?.()))return false
  if(social?.itemActive()){
   if(!social.ready()){tell('공간 공유 연결을 확인하세요');return false}
   claiming=true
@@ -4570,7 +4948,8 @@ async function useItem(){
 }
 onkeydown=e=>{
  if(window.Campus?.open||mission.blocked){keys.clear();return}
- if(e.target.matches?.('textarea,input')){if(e.code==='Escape'){roomFeature?.key?.(e.code);e.target.blur()}return}if(!document.getElementById('book-panel')?.hidden){keys.clear();if(e.code==='Escape')roomFeature?.key?.(e.code);return}if((e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat&&!e.isComposing&&social?.itemActive()&&!roomFeature?.busy?.()&&!e.target.matches?.('button,a,select')){
+ if(e.target.matches?.('select,[contenteditable=true]')){keys.clear();return}
+ if(e.target.matches?.('textarea,input')){if(e.code==='Escape'){roomFeature?.key?.(e.code);e.target.blur()}return}if(!document.getElementById('book-panel')?.hidden){keys.clear();if(e.code==='Escape')roomFeature?.key?.(e.code);return}if((e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat&&!e.isComposing&&social?.itemActive()&&(!roomFeature?.busy?.()||roomFeature.resting?.())&&!e.target.matches?.('button,a,select')){
   e.preventDefault();keys.clear();jx=jy=0;social.focusChat();return
  }
  if(id==="cafeteria"&&e.code==="Tab")e.preventDefault();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.target.tagName==='BUTTON')e.target.blur();if(e.code==='Escape'){if(roomFeature?.key?.(e.code))return;if(!pauseExit())location.href=roomMenu;}if(cls)({KeyF:sit,KeyP:phone,KeyG:fan})[e.code]?.();else if(roomFeature?.key?.(e.code)){keys.delete(e.code);return;}if(e.code==='Space')jump();if(e.code==='KeyE')useItem();if(e.code==='KeyX')putBack();if(e.code==='KeyR')reset();if(e.code==='KeyZ'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)perform();if(/^Digit[1-4]$/.test(e.code))view(+e.code[5])}
@@ -4633,7 +5012,14 @@ const featureContext={
  sportMove(a,b){x=a;y=b;z=v=yaw=face=0;view(2)},
  sportAim(){return [yaw,keys.has('ShiftLeft')||keys.has('ShiftRight')||run]},
   T,scene,groups,nodes,items,fixed,featureData,id,meta:rooms[id],canvas:ren.domElement,
-  hero, H, tell, label, sync, clear, take:takeItem, busyItem:i=>!!carried.get(i)?.attached, changedItem:i=>{if(i===sharedHeld)lastItemSend=-10000}, release(){if(held&&['tech_lab','music_room'].includes(id))checkDrop(held);held=0;sync()}, get state(){return {x,y,z,held,seat:!!seat,mode,face,v,yaw}},
+  standBeside(){
+   if(ground(x,y)<.05)return
+   for(const d of [.2,.4,.6,.8,1,1.3,1.6,1.9,2.2]){
+    for(const a of [x-d,x+d])if(a>5.5&&a<7.8&&ground(a,y)<.05){x=a;z=v=0;return}
+   }
+   ;[x,y]=spawn;z=v=0
+  },
+  hero, H, tell, label, sync, clear, handPending:()=>!!claiming, take:takeItem, busyItem:i=>!!carried.get(i)?.attached, changedItem:i=>{if(i===sharedHeld)lastItemSend=-10000}, release(){if(held&&['tech_lab','music_room'].includes(id))checkDrop(held);held=0;sync()}, get state(){return {x,y,z,held,seat:!!seat,mode,face,v,yaw}},
   get camera(){return mode===4?plan:cam},
   position(i){return groups[i]?.getWorldPosition(new T.Vector3())},
   sitAt(p,heading=0,height=.45){
@@ -4764,7 +5150,7 @@ function frame(now){
  else{cam.position.set(x-s*r,y-c*r,eye+k*r);cam.lookAt(x,y,eye)}
  }
  showText($('area'),custom?rooms[id].name:cls?(x>8.1?'복도':rooms[id].name)+(stored?' · 제출됨':''):x>6.14?(y>4.73?'휴게실 A':y>1.43?'휴게실 B':'인바디'):x<2.3&&y>5.13?'창고':x>2.51&&x<5.31&&y>5.23?'사무실':'진료 공간')
- let n=seat||hasPhone()?0:held||near(),hint=$('hint');showText($('use'),held?'놓기':'집기');let prompt=now<until?msg:n?'E · '+label(n)+(held?' 놓기':' 집기'):''
+ let n=seat||roomFeature?.resting?.()||hasPhone()?0:held||near(),hint=$('hint');showText($('use'),held?'놓기':'집기');let prompt=now<until?msg:n?'E · '+label(n)+(held?' 놓기':' 집기'):''
  if(hasPhone()){
   const d=hypot(x-4.05,y-7.01)
   prompt=d<=1.23?'P · 휴대폰 제출':'교탁의 검은 가방까지 '+d.toFixed(1)+' m'
@@ -4774,6 +5160,8 @@ function frame(now){
  hdHead.rotation.z=seat?0:.023*Math.sin(now*.0017)
  hdHead.rotation.x=seat?-.04:.013*Math.sin(now*.0022)
  const playing=actor.update(now,seat,held,yaw,mode,null,hasPhone())
+ shadow.visible=!roomFeature?.resting?.()
+ roomFeature?.restPose?.(now,cam)
  gesture.classList.toggle('playing',playing)
  const inner=roomFeature?.innerPose?.()
  net?.(now,dt,seat,playing,inner)
