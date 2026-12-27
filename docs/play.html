@@ -3526,7 +3526,73 @@ html[data-controls=touch] #tour-goal button{min-height:36px}
 }
 .say-bubble[role=button]{pointer-events:auto;cursor:pointer;touch-action:manipulation}.say-bubble[role=button]:focus-visible{outline:3px solid #f6b455}
 
-</style><script data-module="passport.js">
+</style>
+<style id="mobile-fit-83">
+/* 방에 들어올 때 WebGL 버퍼의 픽셀 수가 문서의 크기를 결정하지 않게 한다. */
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0 auto auto 0;width:100vw;height:100%;height:100dvh;contain:layout paint}
+#tour3d{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+html[data-controls=touch]{
+ --side-l:max(6px,env(safe-area-inset-left));--side-r:max(6px,env(safe-area-inset-right));
+ --edge-t:max(5px,env(safe-area-inset-top));--edge-b:max(10px,env(safe-area-inset-bottom));
+ --panel-y:calc(var(--edge-t) + 57px);
+ -webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+html[data-controls=touch] #tour-door{
+ position:fixed;inset:0;margin:auto;overflow:auto;overscroll-behavior:contain;
+ max-width:calc(100vw - 2 * max(var(--side-l),var(--side-r)));
+ max-height:calc(100dvh - 2 * max(var(--edge-t),var(--edge-b)))
+}
+html[data-controls=touch] #tour-door *{touch-action:pan-y}
+html[data-controls=touch] :is(header,nav){
+ top:var(--edge-t);white-space:nowrap;max-width:calc(100% - var(--side-l) - var(--side-r))
+}
+html[data-controls=touch] header{left:var(--side-l)}
+html[data-controls=touch] nav{right:var(--side-r)}
+html[data-controls=touch] #area{min-width:0;max-width:18vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-controls=touch] #tour-goal{
+ left:var(--side-l);top:var(--panel-y);max-height:max(42px,calc(43% - var(--panel-y)))
+}
+html[data-controls=touch] body :is(#room-tools,#extra){
+ left:auto;right:var(--side-r);top:var(--panel-y);
+ max-height:max(44px,min(calc(54% - var(--panel-y)),calc(100% - var(--panel-y) - var(--edge-b) - 162px)))
+}
+html[data-controls=touch] #gesture{bottom:calc(var(--edge-b) + 121px)}
+html[data-controls=touch] #hint{bottom:calc(var(--edge-b) + 168px)}
+html[data-controls=touch] #tour-chat.mini{left:calc(50% + 16px);min-width:0;max-width:calc(100% - 230px)}
+html[data-controls=touch][data-hand=left] #tour-chat.mini{left:calc(50% - 16px)}
+html[data-controls=touch] .talk7-open{max-width:100%;overflow-wrap:anywhere;padding-inline:6px}
+@media(max-width:760px) and (min-height:531px),(max-width:539px){
+ html[data-controls=touch]{--panel-y:calc(var(--edge-t) + 95px)}
+ html[data-controls=touch] :is(header,nav){
+  left:var(--side-l);right:var(--side-r);margin-inline:auto;transform:none;width:max-content;gap:3px;padding:4px;font-size:11px
+ }
+ html[data-controls=touch] nav{top:calc(var(--edge-t) + 47px)}
+ html[data-controls=touch] nav button{font-size:11px;min-height:36px;padding:6px clamp(3px,1.55vw,8px)}
+ html[data-controls=touch] body :is(#room-tools,#extra){max-width:49vw}
+ html[data-controls=touch] #tour-goal{width:43vw}
+}
+@media(max-height:530px){
+ html[data-controls=touch] #gesture{left:calc(var(--side-l) + 124px);bottom:var(--edge-b)}
+ html[data-controls=touch][data-hand=left] #gesture{right:calc(var(--side-r) + 124px);left:auto}
+ html[data-controls=touch] #hint{bottom:calc(var(--edge-b) + 52px)}
+ html[data-controls=touch] #multi8{bottom:calc(var(--edge-b) + 120px);left:var(--side-l)!important}
+ html[data-controls=touch][data-hand=left] #multi8{right:var(--side-r);left:auto!important}
+ html[data-controls=touch] #tour-goal{max-height:max(40px,calc(100% - var(--panel-y) - var(--edge-b) - 160px))}
+ html[data-controls=touch] #tour-chat.mini{left:50%;max-width:max(84px,calc(100% - 365px - var(--side-r) - var(--side-l)))}
+ html[data-controls=touch][data-hand=left] #tour-chat.mini{left:50%}
+}
+@media(min-width:540px) and (max-height:530px){
+ html[data-controls=touch] :is(header,nav){margin:0;transform:none;font-size:11px;gap:2px;padding:4px}
+ html[data-controls=touch] header{right:auto;left:var(--side-l)}
+ html[data-controls=touch] nav{left:auto;right:var(--side-r);top:var(--edge-t)}
+ html[data-controls=touch] nav button{padding:7px 5px;min-height:35px;font-size:11px}
+}
+@media(max-width:750px) and (max-height:530px),(max-width:329px){
+ html[data-controls=touch] #area{display:none}
+}
+</style>
+<script data-module="passport.js">
 // 한 기기에서 얻은 도장과 실제 시도 기록. 원격 플레이어의 이벤트는 받지 않는다.
 ;(function(g){
 'use strict'
@@ -4192,11 +4258,38 @@ if(id==='sports_courts'){
 }
 let ren
 try{ren=new T.WebGLRenderer({antialias:true})}catch(e){$('hint').textContent='WebGL을 사용할 수 없어요. 다른 브라우저에서 열어 주세요.';throw e}
-document.body.append(ren.domElement)
+const surface=ren.domElement
+surface.id='tour3d'
+if(document.body.prepend)document.body.prepend(surface)
+else document.body.append(surface)
 ren.setClearColor(0x193344)
 T.Object3D.DEFAULT_UP.set(0,0,1);cam.up.set(0,0,1);plan.up.set(0,1,0)
-function resize(){ren.setPixelRatio(Math.min(2.25,Math.max(devicePixelRatio,1.35),Math.max(1,Math.sqrt(4100000/(innerWidth*innerHeight)))));ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?78:62;cam.updateProjectionMatrix()}
-onresize=resize;resize()
+// CSS가 지정한 게임 영역을 기준으로 렌더 버퍼와 투영을 한 프레임에 함께 갱신한다.
+let needsSize=true, mobile=false, viewW=0,viewH=0,dpr=0
+const markSize=()=>{needsSize=true}
+function resize(){
+ const w=surface.clientWidth||document.documentElement?.clientWidth||innerWidth
+ const h=surface.clientHeight||document.documentElement?.clientHeight||innerHeight
+ if(!(w>0&&h>0))return
+ needsSize=false
+ const touch=!!window.Campus?.touch
+ const density=Math.min(2.25,Math.max(devicePixelRatio,1.35),Math.max(1,Math.sqrt(4100000/(w*h))))
+ if(w===viewW&&h===viewH&&dpr===density&&touch===mobile)return
+ // setPixelRatio 직후에 innerWidth를 다시 읽으면 고해상도 캔버스의 너비가 섞일 수 있다.
+ if(dpr!==density||w!==viewW||h!==viewH){
+  if(ren.setDrawingBufferSize)ren.setDrawingBufferSize(w,h,density)
+  else{ren.setPixelRatio(density);ren.setSize(w,h,false)}
+ }
+ viewW=w;viewH=h;dpr=density;mobile=touch
+ cam.aspect=w/h
+ // 세로에서는 가로 시야 56도를 목표로 한다. 극단적으로 긴 화면에서는 어안 왜곡을 제한한다.
+ const tallFov=Math.atan(Math.tan(28*Math.PI/180)/cam.aspect)*360/Math.PI
+ cam.fov=mobile?Math.min(102,Math.max(72,tallFov)):(cam.aspect<.8?78:62)
+ cam.updateProjectionMatrix()
+}
+onresize=markSize
+window.visualViewport?.addEventListener?.('resize',markSize)
+if(window.ResizeObserver)new window.ResizeObserver(markSize).observe(surface)
 let sun=new T.DirectionalLight(0xfff0da,1.75);sun.position.set(3,-5,8);scene.add(sun,new T.HemisphereLight(0xfffcfa,0xc5ccde,1.94))
 const groups=[],dummy=new T.Object3D(),shapes=[new T.BoxGeometry(),new T.SphereGeometry(.5,16,12)],mat=new T.MeshStandardMaterial({roughness:.84})
 for(let [name,parent,pos,h,parts,tilt] of nodes){
@@ -4251,6 +4344,7 @@ const roomMenu='index.html?avatar='+person.id+multiFlag+'#rooms'
 
 const mission=window.TourMissions.create(id,rooms,roomMenu,putBack)
 window.Campus?.init({room:id,rooms,avatar:()=>person.id,multi:()=>!!multiFlag})
+resize()
 const hasPhone=()=>cls&&!stored
 function restricted(){
  if(mission.blocked)return true
@@ -4323,7 +4417,9 @@ function updateClass(dt,q){
  showText($('phone'),stored?'✓ 제출 완료':'P 휴대폰 제출');$('fan').classList.toggle('on',spin);$('phone').classList.toggle('on',stored)
 }
 
-function view(i){orbitY=undefined;mode=i;zoom=1;pitch=i===3?1.03:.19;if(i===4)yaw=0;groups[2].visible=i<3;groups[3].scale.z=i===4?.12:1;buttons.forEach((b,j)=>b.classList.toggle('on',j===i-1))}
+function view(i){
+ if(mobile){clearLook();hdView=-1}
+ orbitY=undefined;mode=i;zoom=1;pitch=i===3?1.03:.19;if(i===4)yaw=0;groups[2].visible=i<3;groups[3].scale.z=i===4?.12:1;buttons.forEach((b,j)=>b.classList.toggle('on',j===i-1))}
 // 1m 격자에 충돌 상자를 배정한다. 움직이는 문이 있는 시청각실은 원래 참조를 사용한다.
 const grid=new Map(),emptyCells=[]
 function spatial(){
@@ -4479,11 +4575,23 @@ onkeydown=e=>{
  }
  if(id==="cafeteria"&&e.code==="Tab")e.preventDefault();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.target.tagName==='BUTTON')e.target.blur();if(e.code==='Escape'){if(roomFeature?.key?.(e.code))return;if(!pauseExit())location.href=roomMenu;}if(cls)({KeyF:sit,KeyP:phone,KeyG:fan})[e.code]?.();else if(roomFeature?.key?.(e.code)){keys.delete(e.code);return;}if(e.code==='Space')jump();if(e.code==='KeyE')useItem();if(e.code==='KeyX')putBack();if(e.code==='KeyR')reset();if(e.code==='KeyZ'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)perform();if(/^Digit[1-4]$/.test(e.code))view(+e.code[5])}
 onkeyup=e=>keys.delete(e.code)
-onblur=()=>{keys.clear();jx=jy=0;if($('joy').firstChild)stick(0,0);run=false;$('runbtn').classList.toggle('on',false)}
+function stopInput(){
+ clearLook();$('joy').onpointermove=null
+ keys.clear();jx=jy=0;if($('joy').firstChild)stick(0,0);run=false;$('runbtn').classList.toggle('on',false)}
+onblur=stopInput
+window.addEventListener?.('orientationchange',()=>{stopInput();markSize()})
+window.addEventListener?.('pageshow',e=>{
+ markSize()
+ if(e.persisted&&window.Campus?.touch){stopInput();if(mode===2)view(2)}
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopInput();else markSize()})
 $('use').onclick=useItem;$('hop').onpointerdown=jump;$('runbtn').onclick=()=>{if(restricted())return;$('runbtn').classList.toggle('on',run=!run)}
 function drag(el,move,end){el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);let a=e.clientX,b=e.clientY;el.onpointermove=f=>{if(f.pointerId!==e.pointerId)return;move(f.clientX-a,f.clientY-b,f);a=f.clientX;b=f.clientY};el.onlostpointercapture=()=>{el.onpointermove=null;end?.()}}}
 // 화면 포인터만 추적한다. 패드와 버튼의 포인터는 독립적이다.
-const pointers=new Map(),surface=ren.domElement
+const pointers=new Map()
+let pinchStart=0,pinchZoom=1
+function clearLook(){pointers.clear();pinchStart=0}
+function limitZoom(value){return min(1.5,max(mobile&&mode===2 ? .84 : .52,value))}
 function pinch(){
  const [a,b]=pointers.values()
  return max(1,hypot(a.x-b.x,a.y-b.y))
@@ -4492,6 +4600,7 @@ surface.onpointerdown=e=>{
  if(pointers.size>=2)return
  surface.setPointerCapture(e.pointerId)
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(pointers.size===2){pinchStart=pinch();pinchZoom=zoom}
 }
 surface.onpointermove=e=>{
  const p=pointers.get(e.pointerId)
@@ -4499,14 +4608,26 @@ surface.onpointermove=e=>{
  const pair=pointers.size===2,span=pair?pinch():0
  const dx=e.clientX-p.x,dy=e.clientY-p.y
  p.x=e.clientX;p.y=e.clientY
- if(pair){zoom=min(1.5,max(.52,zoom*span/pinch()));return}
+ if(pair){
+  const next=pinch()
+  if(!mobile){zoom=limitZoom(zoom*span/next);return}
+  // 두 손가락이 겹치거나 이동 중 스치더라도 작은 간격의 비율을 확대율로 쓰지 않는다.
+  if(pinchStart<32||next<32){pinchStart=next;pinchZoom=zoom;return}
+  const delta=next-pinchStart
+  const motion=Math.sign(delta)*max(0,Math.abs(delta)-7)
+  zoom=limitZoom(pinchZoom*pinchStart/(pinchStart+motion))
+  return
+ }
  const scale=window.Campus?.sensitivity||1
  if(mode!==4){yaw+=dx*.007*scale;pitch=max(mode===3?(roomFeature?.minPitch??.45):-.7,min(mode===3?1.52:1.15,pitch+dy*.006*scale))}
 }
-surface.onpointercancel=surface.onlostpointercapture=surface.onpointerup=e=>e?pointers.delete(e.pointerId):pointers.clear()
+surface.onpointercancel=surface.onlostpointercapture=surface.onpointerup=e=>{
+ if(!e){clearLook();return}
+ if(pointers.delete(e.pointerId))pinchStart=0
+}
 function stick(a,b){let k=max(1,hypot(a,b)/36);jx=a/k/36;jy=-b/k/36;$('joy').firstChild.style.transform='translate('+a/k+'px,'+b/k+'px)'}
 drag($('joy'),(a,b,e)=>{let r=$('joy').getBoundingClientRect();stick(e.clientX-r.left-57,e.clientY-r.top-57)},()=>stick(0,0))
-onwheel=e=>{if(!window.Campus?.open&&e.target===ren.domElement)zoom=min(1.5,max(.52,zoom*Math.exp(e.deltaY*.001)))}
+onwheel=e=>{if(!window.Campus?.open&&e.target===ren.domElement)zoom=limitZoom(zoom*Math.exp(e.deltaY*.001))}
 const featureContext={
  mission,
  sportMove(a,b){x=a;y=b;z=v=yaw=face=0;view(2)},
@@ -4557,6 +4678,7 @@ try{
  if(old&&old.points.length===items.length){
  view(old.mode)
  ;({x,y,z,v,face,yaw,pitch,held,seat,seatFacing,stored,spin,angle,rot,zoom,orbitY}=old)
+ if(mobile&&mode===2)view(2)
  items.forEach(([i],j)=>groups[i].position.fromArray(old.points[j]))
  if(held)mission.pick(held,label(held))
  sync();tell('이전 위치에서 이어서 탐방해요')
@@ -4567,6 +4689,11 @@ let last=performance.now()
 let strideBlend=0,runBlend=0
 function showText(el,s){if(el.textContent!==s)el.textContent=s}
 function frame(now){
+ if(needsSize||mobile!==!!window.Campus?.touch){
+  const prev=mobile
+  resize()
+  if(mobile&&!prev&&mode===2)view(2)
+ }
  window.Campus?.measure(now)
  const oldX=x,oldY=y
  let dt=min(.05,(now-last)/1000);last=now
@@ -4621,6 +4748,8 @@ function frame(now){
  else if(mode===3){
    const focusY=orbitY??centerY
    const r=(custom?1.15*hypot(W,viewDepth):cls?13:11.6)*zoom*max(1,1/ratio)
+   // 급식실·신발장처럼 큰 공간에서 세로 전체 보기의 먼 쪽도 잘리지 않게 한다.
+   if(mobile&&cam.far<r+hypot(W,viewDepth)){cam.far=Math.ceil(r+hypot(W,viewDepth))+10;cam.updateProjectionMatrix()}
    cam.position.set(W/2-s*r*cos(pitch),focusY-c*r*cos(pitch),.6+r*sin(pitch))
    cam.lookAt(W/2,focusY,.6)
  }
